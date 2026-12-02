@@ -47,11 +47,11 @@ while ($row = $result->fetch_assoc()) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enroll | John Paul College</title>
+<title>Enroll | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Student navigation"><?php include __DIR__ . '/includes/menu.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
@@ -65,12 +65,12 @@ while ($row = $result->fetch_assoc()) {
 			<button type="submit">Show subjects</button>
 			<span><?php echo count($subjectRows); ?> subjects available</span>
 		</form>
-		<form class="cmxform" method="post" action="showsubs.php">
+		<form class="cmxform wide-form" method="post" action="showsubs.php">
 			<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
 			<input type="hidden" name="sem" value="<?php echo app_h($semester); ?>">
 			<label class="subject-search" for="subject-search">Find a subject<input type="search" id="subject-search" placeholder="Search subject code or name"></label>
 			<div class="table-wrap">
-				<table>
+				<table class="enroll-table">
 					<thead><tr><th>Subject Code</th><th>Subject Title</th><th>Description</th><th>Units</th><th>Schedule</th><th>Room</th><th>Instructor</th><th>Seats left</th><th>Select</th></tr></thead>
 					<tbody>
 					<?php if (!$subjectRows) { ?>
@@ -97,7 +97,7 @@ while ($row = $result->fetch_assoc()) {
 		</form>
 	</div>
 </main>
-<footer id="footer"><div class="shell"><?php include __DIR__ . '/includes/menu2.php'; ?></div></footer>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 <script>
 var subjectSearch = document.getElementById('subject-search');
 var subjectRows = Array.prototype.slice.call(document.querySelectorAll('.subject-row'));

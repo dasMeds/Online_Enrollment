@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			$link = $scheme . '://' . $host . dirname((string)$_SERVER['SCRIPT_NAME']) . '/reset.php?selector=' . $selector . '&token=' . $token;
 			$toEmail = $account['email'] !== '' ? $account['email'] : '';
 			if ($toEmail !== '') {
-				app_mail_notify($conn, $toEmail, 'John Paul College — password reset', "Use this link within 1 hour to reset your password:\n\n" . $link . "\n\nIf you did not ask for this, ignore this message.");
+				app_mail_notify($conn, $toEmail, 'PLV — password reset', "Use this link within 1 hour to reset your password:\n\n" . $link . "\n\nIf you did not ask for this, ignore this message.");
 			}
 			if (app_setting_get($conn, 'reset_debug_log', '0') === '1') {
 				@file_put_contents(__DIR__ . '/reset_links.log', date('Y-m-d H:i:s') . ' ' . $account['username'] . ' ' . $link . PHP_EOL, FILE_APPEND);
@@ -50,13 +50,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>John Paul College — Online Enrollment | Forgot Password</title>
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>PLV — Online Enrollment | Forgot Password</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link href="styles/style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
 <div class="loginForm" align="center">
-?>
 <h1>Forgot password?</h1>
 <p>Enter your username or the email address on your account. If it matches, we will send a reset link that expires in 1 hour.</p>
 <?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
@@ -69,5 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 <p><a href="index.php">Back to login</a></p>
 </div>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

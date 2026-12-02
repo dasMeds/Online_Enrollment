@@ -12,11 +12,11 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manage Users | John Paul College</title>
+<title>Manage Users | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main">
 	<div class="shell">
@@ -54,6 +54,6 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 		</div>
 	</div>
 </main>
-<footer id="footer"><div class="shell"><?php include __DIR__ . '/includes/menu2.php'; ?></div></footer>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

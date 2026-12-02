@@ -38,14 +38,13 @@ $announcements = app_published_announcements($conn);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administrator Dashboard | John Paul College</title>
+<title>Administrator Dashboard | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 
 <body>
 
-<div class='header'>
-</div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 
 <nav class='container'>
 <?php
@@ -57,7 +56,15 @@ include('includes/menu1.php');
 	<div class="shell">
 		<?php if ($flash !== '') { ?><p class="form-success" role="status"><?php echo app_h($flash); ?></p><?php } ?>
 		<h1>Administrator Dashboard</h1>
-		<?php if ($enrollmentState['open']) { ?><p class="form-success" role="status">Enrollment is open.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?> Change this in <a href="enrollment_settings.php">Enrollment Settings</a>.</p><?php } ?>
+		<section class="welcome-banner" aria-label="Welcome">
+			<img class="img-banner" src="../assets/photos/lecture.jpg" alt="Students attending a lecture at PLV">
+			<div class="welcome-banner-text">
+				<p class="welcome-eyebrow">Pamantasan ng Lungsod ng Venezuela</p>
+				<h2>Welcome, Administrator</h2>
+				<p>143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
+			</div>
+		</section>
+		<?php if ($enrollmentState['open']) { ?><p class="enrollment-open" role="status">Enrollment is open.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?> Change this in <a href="enrollment_settings.php">Enrollment Settings</a>.</p><?php } ?>
 		<section class="enrollment-stats" aria-label="Enrollment summary">
 			<div class="stat-card"><span>Students</span><strong><?php echo $studentCount; ?></strong></div>
 			<div class="stat-card"><span>Pending enrollments</span><strong><?php echo $pendingCount; ?></strong></div>
@@ -76,13 +83,14 @@ include('includes/menu1.php');
 			<?php } ?>
 		</ul>
 		<?php } ?>
+		<div class="dashboard-boxes">
 		<!-- Box -->
 		<div class="box">
 			<h2>Welcome to Admin</h2>
 			<div class="entry">
-				<p><strong>John Paul College</strong></p>
-				<p><strong>Mission:</strong> A center of learning and academic excellence in the Province of Oriental Mindoro.</p>
-				<p><strong>Vision:</strong> John Paul College is committed to improving education and the lives of people by preparing students to think critically, create, lead, compete, and contribute to their communities.</p>
+				<p><strong>Pamantasan ng Lungsod ng Venezuela</strong></p>
+				<p><strong>Vision:</strong> A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
+				<p><strong>Mission:</strong> To provide accessible, quality education that builds skill, character, and a love of learning in every student.</p>
 			</div>
 		</div>
 		<!-- /Box -->
@@ -95,7 +103,7 @@ include('includes/menu1.php');
 					<ul>
 						<li>
 							<div class="post-image">
-								<img src="../assets/news1.jpg" width="90" height="70" alt="College campus event">
+								<img src="../assets/photos/students.jpg" class="img-thumb" width="144" height="96" alt="Students in class at PLV">
 							</div>
 							<div class="post-data">
 								<h5>Academic Year 2026-2027</h5>
@@ -105,7 +113,7 @@ include('includes/menu1.php');
 						</li>
 						<li class="last">
 							<div class="post-image">
-								<img src="../assets/news2.jpg" width="90" height="70" alt="Student activities">
+								<img src="../assets/photos/campus-hall.jpg" class="img-thumb" width="144" height="96" alt="Students in the PLV campus hall">
 							</div>
 							<div class="post-data">
 								<h5>Enrollment Updates | 2026</h5>
@@ -127,40 +135,25 @@ include('includes/menu1.php');
 			<h2>Programs</h2>
 			<div class="entry bullet-list">
 				<ul>
-					  <li>CHED programs</li>
-	                    <li>TESDA programs</li>
+<?php foreach (app_course_options() as $appCourseCode => $appCourseTitle): ?>
+					<li><?php echo app_h(strtoupper($appCourseCode)); ?> &mdash; <?php echo app_h($appCourseTitle); ?></li>
+<?php endforeach; ?>
 				</ul>
 				<div class="post-image">
-								<img src="../assets/news3.jpg" width="100" height="100" alt="Academic program information">
-								<img src="../assets/news4.jpg" width="100" height="100" alt="College campus">
+								<img src="../assets/photos/study-notes.jpg" class="img-thumb" width="144" height="96" alt="A PLV student writing notes beside an open textbook">
+								<img src="../assets/photos/computer-lab.jpg" class="img-thumb" width="144" height="96" alt="Students in the PLV computer laboratory">
 							</div>
 			</div>
 		</div>
 		<!-- /Box -->
+		</div><!-- /dashboard-boxes -->
 		<div class="cl">&nbsp;</div>
 	</div>
 	<div><br></div>
 </div>
 <!-- /Main -->
 
-<!-- Footer -->
-<div id="footer">
-	<div class="shell">
-		<!-- Mini Nav -->
-		<div class="footer-navigation">
-			<?php
-include('includes/menu2.php');
-?>
-		</div>
-		<!-- /Mini Nav -->
-		<!-- Copyrights -->
-		<p class="right">
-			Copyright 2026 | Online Enrollment
-		</p>
-		<!-- /Copyrights -->
-		<div class="cl">&nbsp;</div>
-	</div>
-</div>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 
 </body>
 </html>

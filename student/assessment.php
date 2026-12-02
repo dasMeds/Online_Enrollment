@@ -142,23 +142,22 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assessment &amp; Payments | John Paul College</title>
+<title>Assessment &amp; Payments | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Student navigation"><?php include __DIR__ . '/includes/menu.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Student Records · <?php echo app_h(strtoupper($student['course'])); ?></p><h1><svg width="28" height="28" aria-hidden="true"><use href="../assets/icons.svg#icon-money"/></svg> Assessment &amp; Payments</h1><p>Your fee breakdown, verified payments, and remaining balance.</p></div>
-		</header>
+		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<?php if (!$enrollment) { ?>
-			<p class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br><strong>No enrollment yet.</strong><br>Submit an enrollment form first, and your assessment will appear here.<br><a class="button" href="enroll.php">Start enrollment</a></p>
+			<p class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br><strong>No enrollment yet.</strong><br>Submit an enrollment form first, and your assessment will appear here.<br><a class="button" href="enroll.php">Start enrollment</a></p>
 		<?php } else { ?>
 		<form class="catalog-filters" method="get">
 			<label for="enrollment-select">Enrollment
@@ -229,6 +228,6 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 		<?php } ?>
 	</div>
 </main>
-<footer id="footer"><div class="shell"><?php include __DIR__ . '/includes/menu2.php'; ?></div></footer>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

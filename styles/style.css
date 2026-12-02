@@ -1,4 +1,4 @@
-/* Online Enrollment — clean v2.1.
+/* Online Enrollment — PLV edition.
    Login pages (index.php, forgot.php, reset.php). Shared tokens and
    components come from ../assets/css/design.css; this file keeps only
    the login-page rules. The @import must stay the first line. */
@@ -11,15 +11,13 @@ body {
 	margin: 0;
 	padding: 24px;
 	place-items: center;
-	background:
-		linear-gradient(160deg, rgba(15, 42, 68, .88), rgba(14, 116, 144, .62) 60%, rgba(15, 42, 68, .78)),
-		url('../assets/dommc.jpg') center / cover fixed no-repeat;
+	background: linear-gradient(160deg, var(--accent-soft) 0%, var(--bg-2) 45%, var(--bg-3) 100%) fixed;
 	color: var(--ink);
 	font: 16px/1.6 var(--font);
 }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; border-radius: 4px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
-
+/* ---- Centred card (forgot.php / reset.php) ---- */
 .loginForm {
 	position: relative;
 	width: min(100%, 460px);
@@ -27,32 +25,19 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 	border: 1px solid rgba(255, 255, 255, .75);
 	border-radius: var(--radius-lg);
 	background: rgba(255, 255, 255, .97);
-	box-shadow: 0 10px 28px rgba(10, 25, 32, .28), 0 24px 70px rgba(10, 25, 32, .28);
+	box-shadow: 0 10px 28px rgba(8, 41, 79, .28), 0 24px 70px rgba(8, 41, 79, .28);
 	animation: ui-fade-up var(--dur-slow) var(--ease) both;
 }
 .loginForm h1 {
-	display: flex;
-	min-height: 78px;
-	align-items: center;
-	justify-content: center;
 	margin: 0 0 8px;
-	padding-left: 96px;
 	color: var(--navy);
 	font-size: 26px;
 	letter-spacing: -.01em;
+	text-align: center;
 }
 .login-intro { margin: 0 0 22px; color: var(--muted); text-align: center; }
-.loginForm form > div:nth-of-type(1) {
-	position: absolute;
-	top: 32px;
-	left: 32px;
-	margin: 0 !important;
-}
-.loginForm form > div:nth-of-type(1) img { display: block; width: 78px; height: 78px; object-fit: contain; }
-.loginForm form > div:last-child { margin: 0 !important; }
-.loginForm form br { display: none; }
-.loginForm form b { display: block; margin: 0 0 7px; color: #334155; font-size: 14px; font-weight: 600; }
-.loginForm input.text {
+.loginForm form b { display: block; margin: 0 0 7px; color: var(--body); font-size: 14px; font-weight: 600; }
+.loginForm input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]) {
 	display: block;
 	width: 100%;
 	height: 48px;
@@ -60,33 +45,70 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 	padding: 0 14px;
 	border: 1px solid var(--line-strong);
 	border-radius: 9px;
-	background: #f8fafc;
+	background: var(--surface-soft);
 	color: var(--ink);
 	font: 15px var(--font);
 	transition: border-color 150ms ease, box-shadow 150ms ease;
 }
-.loginForm input.text:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+.loginForm input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]):focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
 .loginForm input.btn {
 	width: 100%;
 	min-height: 48px;
 	margin-top: 4px;
 	border: 0;
 	border-radius: 9px;
-	background: var(--accent);
+	background: linear-gradient(135deg, var(--accent), var(--accent-mid));
 	color: #fff;
 	cursor: pointer;
 	font: 600 15px var(--font);
 	transition: background-color var(--dur) ease, transform var(--dur) ease, box-shadow var(--dur) ease;
 }
-.loginForm input.btn:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15, 42, 68, .18); }
+.loginForm input.btn:hover { background: linear-gradient(135deg, var(--accent-dark), var(--accent-mid)); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(8, 41, 79, .18); }
 .loginForm input.btn:active { transform: translateY(0); }
+
+/* ---- Split login layout (index.php only) ----
+   Left: full-height photo with a deep-blue gradient overlay, the PLV
+   seal, the school name and the vision line. Right: the login form on
+   white. On mobile it stacks (photo banner on top, form below). */
+body.login-page { display: block; padding: 0; background: #fff; }
+.login-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
+.login-hero { position: relative; overflow: hidden; }
+.login-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.login-hero-overlay {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	min-height: 100vh;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: 48px 44px;
+	background: linear-gradient(180deg, rgba(8, 41, 79, .15), rgba(8, 41, 79, .85) 72%);
+	color: #fff;
+}
+.login-hero-logo { width: 132px; height: 132px; margin-bottom: 20px; padding: 5px; border-radius: 50%; background: #fff; object-fit: cover; box-shadow: 0 4px 16px rgba(8, 41, 79, .4); }
+.login-hero h1 { margin: 0 0 10px; color: #fff; font-size: 30px; text-align: left; }
+.login-hero-vision { max-width: 480px; margin: 0; color: rgba(255, 255, 255, .92); font-size: 16px; }
+.login-hero-address { margin: 16px 0 0; color: var(--accent-sky); font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.login-hero-contact { margin: 10px 0 0; color: rgba(255, 255, 255, .85); font-size: 14px; }
+.login-panel { display: grid; place-items: center; padding: 32px 24px; background: #fff; }
+.login-panel .loginForm { width: min(100%, 420px); padding: 0; border: 0; background: transparent; box-shadow: none; }
+.login-panel .loginForm h1 { font-size: 28px; text-align: left; }
+.login-panel .login-intro { text-align: left; }
+
+@media (max-width: 820px) {
+	.login-split { grid-template-columns: 1fr; }
+	.login-hero { min-height: 340px; }
+	.login-hero-overlay { min-height: 340px; padding: 32px 24px; }
+	.login-hero-logo { width: 100px; height: 100px; }
+	.login-hero h1 { font-size: 24px; }
+	.login-panel { padding: 28px 20px 36px; }
+}
 
 @media (max-width: 480px) {
 	body { padding: 16px; }
+	body.login-page { padding: 0; }
 	.loginForm { padding: 24px; }
-	.loginForm h1 { min-height: 68px; margin-bottom: 6px; padding-left: 78px; font-size: 22px; }
-	.loginForm form > div:nth-of-type(1) { top: 24px; left: 24px; }
-	.loginForm form > div:nth-of-type(1) img { width: 64px; height: 64px; }
+	.loginForm h1 { font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

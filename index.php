@@ -96,35 +96,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>John Paul College — Online Enrollment | Login</title>
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>PLV — Online Enrollment | Login</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link href="styles/style.css" rel="stylesheet" type="text/css">
 </head>
-<body>
-	<div class="loginForm" align="center">
-		<div class="login-brand">
-			<img src="assets/logo.jpg" alt="John Paul College logo" width="84" height="84">
-		</div>
-		<h1>John Paul College</h1>
-		<p class="login-intro">Online Enrollment — sign in to access your student or administrator portal.</p>
-		<?php if ($timeout) { ?><p class="form-error" role="alert">You were signed out after 30 minutes of inactivity. Please sign in again.</p><?php } ?>
-		<form method="POST" autocomplete="on">
-			<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
-			<?php if ($loginError !== '') { ?><p class="form-error" role="alert"><?php echo app_h($loginError); ?></p><?php } ?>
-			<label for="username"><b>Username:</b></label>
-			<input type="text" class="text" required name="username" id="username" maxlength="50" autocomplete="username">
-			<label for="password"><b>Password:</b></label>
-			<span class="password-field">
-				<input type="password" class="text" required name="password" id="password" autocomplete="current-password">
-				<button type="button" class="toggle-password" data-target="password" aria-pressed="false">Show</button>
-			</span>
-			<input type="submit" name="submit" value="Login" class="btn">
-			<p><a class="forgot-link" href="forgot.php">Forgot password?</a></p>
-		</form>
+<body class="login-page">
+	<div class="login-split">
+		<aside class="login-hero">
+			<img class="login-hero-photo" src="assets/photos/study-notes.jpg" alt="A PLV student writing notes beside an open textbook">
+			<div class="login-hero-overlay">
+				<img class="login-hero-logo img-logo-login" src="assets/logo.jpg" alt="Pamantasan ng Lungsod ng Venezuela logo" width="132" height="132">
+				<h1>Pamantasan ng Lungsod ng Venezuela</h1>
+				<p class="login-hero-vision">A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
+				<p class="login-hero-address">143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
+				<p class="login-hero-contact">Tel (02) 8143-0000 &middot; registrar@plv-venezuela.edu.ph</p>
+			</div>
+		</aside>
+		<main class="login-panel">
+			<div class="loginForm">
+				<h1>Online Enrollment</h1>
+				<p class="login-intro">Sign in to access your student or administrator portal.</p>
+				<?php if ($timeout) { ?><p class="form-error" role="alert">You were signed out after 30 minutes of inactivity. Please sign in again.</p><?php } ?>
+				<form method="POST" autocomplete="on">
+					<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
+					<?php if ($loginError !== '') { ?><p class="form-error" role="alert"><?php echo app_h($loginError); ?></p><?php } ?>
+					<label for="username"><b>Username:</b></label>
+					<input type="text" class="text" required name="username" id="username" maxlength="50" autocomplete="username">
+					<label for="password"><b>Password:</b></label>
+					<span class="password-field">
+						<input type="password" class="text" required name="password" id="password" autocomplete="current-password">
+						<button type="button" class="toggle-password" data-target="password" aria-pressed="false">Show</button>
+					</span>
+					<input type="submit" name="submit" value="Login" class="btn">
+					<p><a class="forgot-link" href="forgot.php">Forgot password?</a></p>
+				</form>
+			</div>
+		</main>
 	</div>
 	<script>
 	/* Show / hide password (clean v2.1: no shared JS file). */
 	(function () { var btn = document.querySelector('.toggle-password'); var input = document.getElementById('password'); if (!btn || !input) { return; } btn.addEventListener('click', function () { var show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show'; btn.setAttribute('aria-pressed', show ? 'true' : 'false'); }); })();
 	</script>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

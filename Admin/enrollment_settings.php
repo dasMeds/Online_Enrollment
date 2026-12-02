@@ -168,19 +168,18 @@ try {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enrollment Settings | John Paul College</title>
+<title>Enrollment Settings | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Registrar's Office</p><h1><svg width="28" height="28" aria-hidden="true"><use href="../assets/icons.svg#icon-calendar"/></svg> Enrollment Settings</h1><p>Control the enrollment period, fees, unit limit, and announcements students see.</p></div>
-		</header>
+		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<h2>Enrollment period &amp; fees</h2>
@@ -266,7 +265,7 @@ try {
 								<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
 								<input type="hidden" name="announcement_id" value="<?php echo (int)$row['ID']; ?>">
 								<input type="hidden" name="announcement_action" value="delete">
-								<button type="submit" name="set_announcement" value="1">Delete</button>
+								<button type="submit" class="button button-danger" name="set_announcement" value="1">Delete</button>
 							</form>
 						</td>
 					</tr>
@@ -276,5 +275,6 @@ try {
 		</div>
 	</div>
 </main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

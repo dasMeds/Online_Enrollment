@@ -131,18 +131,17 @@ $exportQuery = http_build_query(array_filter(array('status' => $filterStatus, 'c
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enrollment Report | John Paul College</title>
+<title>Enrollment Report | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Registrar's Office · Academic Year <?php echo date('Y'); ?>-<?php echo date('Y') + 1; ?></p><h1>Enrollment Report</h1><p>Review and update student enrollment submissions.</p></div>
-		</header>
+		</div>
 		<?php if ($notice !== '') { ?><p class="form-success" role="status"><?php echo app_h($notice); ?></p><?php } ?>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<section class="enrollment-stats" aria-label="Enrollment summary">
@@ -174,7 +173,7 @@ $exportQuery = http_build_query(array_filter(array('status' => $filterStatus, 'c
 			<table>
 				<thead><tr><th scope="col">Submitted</th><th scope="col">Student</th><th scope="col">Student number</th><th scope="col">Course</th><th scope="col">Term</th><th scope="col">Subjects</th><th scope="col">Units</th><th scope="col">Status</th><th scope="col">Registrar note</th><th scope="col">Amount</th><th scope="col">Paid</th><th scope="col">Balance</th><th scope="col">Action</th></tr></thead>
 				<tbody>
-				<?php if (!$enrollments) { ?><tr><td colspan="13" class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br>No enrollment forms match these filters.</td></tr><?php } ?>
+				<?php if (!$enrollments) { ?><tr><td colspan="13" class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br>No enrollment forms match these filters.</td></tr><?php } ?>
 				<?php foreach ($enrollments as $row) {
 					$studentName = trim(($row['fname'] ?: '') . ' ' . ($row['minitial'] ?: '') . ' ' . ($row['lname'] ?: ''));
 					$term = $row['semester'] === 'Legacy' || $row['school_year'] === 'Legacy' ? 'Legacy record' : trim($row['semester'] . ' ' . $row['school_year']);
@@ -205,14 +204,14 @@ $exportQuery = http_build_query(array_filter(array('status' => $filterStatus, 'c
 								<input type="hidden" name="enrollment_id" value="<?php echo (int)$row['ID']; ?>">
 								<input type="hidden" name="new_status" value="rejected">
 								<input type="text" name="review_note" maxlength="500" placeholder="Reason for rejection (required)" aria-label="Reason for rejection" required>
-								<button type="submit" name="set_status" value="1">Reject</button>
+								<button type="submit" class="button button-danger" name="set_status" value="1">Reject</button>
 							</form>
 							<?php if ($row['status'] !== 'pending') { ?>
 							<form method="post" class="inline-form">
 								<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
 								<input type="hidden" name="enrollment_id" value="<?php echo (int)$row['ID']; ?>">
 								<input type="hidden" name="new_status" value="pending">
-								<button type="submit" name="set_status" value="1">Mark pending</button>
+								<button type="submit" class="button button-secondary" name="set_status" value="1">Mark pending</button>
 							</form>
 							<?php } ?>
 						</td>
@@ -223,5 +222,6 @@ $exportQuery = http_build_query(array_filter(array('status' => $filterStatus, 'c
 		</div>
 	</div>
 </main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

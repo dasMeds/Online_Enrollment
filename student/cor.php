@@ -87,9 +87,9 @@ if ($enrollment) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Certificate of Registration | John Paul College</title>
+<title>Certificate of Registration | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
 <main id="main">
@@ -100,8 +100,9 @@ if ($enrollment) {
 			<p><a class="button no-print" href="enrollmenthistory.php">Back to enrollment history</a></p>
 		<?php } else { ?>
 		<header class="enrollment-header">
-			<img src="../assets/logo.jpg" width="130" height="100" alt="John Paul College">
-			<p>John Paul College<br>MG ANDAYA COMPOUND<br>Odiong, Roxas, Oriental Mindoro, Philippines</p>
+			<img class="img-logo-print" src="../assets/logo.jpg" width="112" height="112" alt="Pamantasan ng Lungsod ng Venezuela">
+			<p>Pamantasan ng Lungsod ng Venezuela<br>143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
+			<p class="enrollment-contact">Tel (02) 8143-0000 | registrar@plv-venezuela.edu.ph</p>
 			<h1>Certificate of Registration</h1>
 			<p><?php echo app_h($enrollment['semester']); ?> &mdash; School Year <?php echo app_h($enrollment['school_year']); ?></p>
 			<p><strong>Status:</strong> Approved &nbsp; <strong>Submitted:</strong> <?php echo app_h($enrollment['created_at'] ? date('F j, Y', strtotime($enrollment['created_at'])) : '—'); ?></p>

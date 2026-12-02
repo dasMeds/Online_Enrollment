@@ -72,19 +72,18 @@ try {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Documents | John Paul College</title>
+<title>My Documents | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Student navigation"><?php include __DIR__ . '/includes/menu.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Student Records · <?php echo app_h(strtoupper($student['course'])); ?></p><h1><svg width="28" height="28" aria-hidden="true"><use href="../assets/icons.svg#icon-doc"/></svg> My Documents</h1><p>Upload the documents the registrar asked for. Only JPG, PNG, or PDF files up to 5 MB are accepted.</p></div>
-		</header>
+		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<form class="cmxform" method="post" enctype="multipart/form-data">
@@ -103,7 +102,7 @@ try {
 			<table>
 				<thead><tr><th>Uploaded</th><th>Document type</th><th>File</th><th>Size</th><th>Status</th><th>Registrar note</th></tr></thead>
 				<tbody>
-				<?php if (!$documents) { ?><tr><td colspan="6" class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br>No documents uploaded yet.</td></tr><?php } ?>
+				<?php if (!$documents) { ?><tr><td colspan="6" class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br>No documents uploaded yet.</td></tr><?php } ?>
 				<?php foreach ($documents as $doc) { ?>
 					<tr>
 						<td><?php echo app_h($doc['uploaded_at'] ? date('M j, Y', strtotime($doc['uploaded_at'])) : '—'); ?></td>
@@ -119,6 +118,6 @@ try {
 		</div>
 	</div>
 </main>
-<footer id="footer"><div class="shell"><?php include __DIR__ . '/includes/menu2.php'; ?></div></footer>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

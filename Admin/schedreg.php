@@ -9,9 +9,9 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manage Schedules | John Paul College</title><link href="style.css" rel="stylesheet"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Manage Schedules | PLV</title><link href="style.css" rel="stylesheet"></head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main"><div class="shell">
 	<div class="page-heading"><h1>Schedules</h1><a class="button" href="addnewsched.php">Add schedule</a></div>
@@ -41,5 +41,6 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 		</tbody>
 	</table></div>
 </div></main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

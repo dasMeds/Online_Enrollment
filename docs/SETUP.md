@@ -1,9 +1,66 @@
-# Online Enrollment — Clean v2.1 — SETUP
+# Online Enrollment — PLV edition — SETUP
 
-**What this is:** the complete project (v2 base + the important v3 updates,
-simplified) plus this guide. Extract it over your existing
-`C:\xampp\htdocs\Online_Enrollment` folder. It does not touch your
-database — the SQL import below does that, separately.
+**What this is:** the complete project (clean v2.1 rebranded for PLV,
+the fictional Pamantasan ng Lungsod ng Venezuela) plus this guide.
+Extract it over your existing `C:\xampp\htdocs\Online_Enrollment`
+folder. It does not touch your database — the SQL import below does
+that, separately.
+
+**Rebrand note:** this edition renames the school to Pamantasan ng
+Lungsod ng Venezuela (PLV) everywhere — page titles, nav brand, headers,
+the forgot-password email subject, footers, the COR and enrollment
+preview print headers, the demo-student seed addresses in
+`database/schema.sql`, and these docs. The school address is
+"143 JAK Street, Okay, Calamba, Laguna, Philippines" — Joseph's
+made-up address for the fictional school (JAK is the name of his
+group; "Okay, Calamba" is a pun on "are you okay"). The vision/mission
+lines on the dashboards are short original
+lines written for this fictional school. The logo and the campus photos
+are placeholders supplied by Joseph. No new features, no new tables,
+no logic changes beyond the branding and the UI refresh.
+
+**Photos** (`assets/photos/`, all placeholders supplied by Joseph):
+
+| File | Supplied as | Used for |
+|---|---|---|
+| `classroom.jpg` | `school.jpg` | Student dashboard welcome banner |
+| `lecture.jpg` | `school2.jpg` | Admin dashboard welcome banner |
+| `students.jpg` | `school3.jpg` | Spare campus photo |
+| `computer-lab.jpg` | `school4.jpg` | Student dashboard "Campus life" figure |
+| `study-notes.jpg` | `school5.jpg` | Login side panel (portrait — fits the tall panel) |
+| `campus-hall.jpg` | `school6.jpg` | Spare campus photo |
+
+The logo is `assets/logo.jpg` (the PLV seal, max 1024px wide) and the
+favicon is `assets/favicon.png` (seal centre-cropped, 128×128), with
+`assets/favicon.svg` (blue circle, white "PLV") as a fallback.
+
+**Palette:** royal blue `#0B5CAD` (from the seal ring), deep navy
+`#08294F`, mid blue `#1E7FC4`, sky `#7FC4E8`, ice `#EAF4FB`, ink
+`#0A2540`, white `#FFFFFF`, and warm gold `#E9A331` as an invented
+accent used sparingly (gold rule under page headings, active-nav
+underline, "enrollment open" highlight). Pending stays amber `#B45309`,
+success green `#15803D`, danger `#B91C1C`. See `README.md` for the full
+palette table.
+
+**Patch v2.1-plv-v3 (2026-12-02):** the footer is now a dark blue
+gradient bar (its links were unreadable pale-on-white before); the
+layout stretches to 1680px wide with 16px gutters and fluid dashboard
+grids, the nav wraps at ≤1100px and scrolls horizontally at ≤640px;
+and the "Programs" box on both dashboards now lists the real courses
+from `courses_tbl` instead of the old "CHED programs / TESDA programs"
+filler. Apply steps are unchanged — file copy only, no SQL import.
+
+**Patch v2.1-plv-v4 (2026-12-02):** brand-new responsive header/menu.
+Desktop: sticky bar, horizontal links, Log Out as an outlined button.
+Tablet (641–1024px): the links become one horizontal scrollable row
+(no hamburger — every section stays one tap away). Phone (≤640px):
+compact bar with a "Menu" hamburger button; it opens a slide-down
+panel, closes on link tap / button tap / Escape, and the photo strip
+above the nav is hidden so content comes first. No JavaScript? The
+menu still shows as stacked links. Test it by resizing the browser
+(DevTools responsive mode at 386px is a good check), tapping the
+hamburger, and pressing Escape. Apply steps are unchanged — file copy
+only, no SQL import.
 
 **Do not push this zip itself to GitHub.** Push the project files after you
 have copied them in and tested them (step 6 below). Joseph pushes — nothing
@@ -34,10 +91,73 @@ when asked).
   `student/notifications.php` — audit log + notification lists
 - `includes/notifications_actions.php`, `includes/notifications_page.php`
 - `assets/css/design.css` — the shared design system (tokens + components)
-- `assets/logo.jpg`, `assets/dommc.jpg`, `assets/banner.png`,
-  `assets/banner-repeat.png`, `assets/header.jpg`, `assets/brochure.jpg`,
-  `assets/news1.jpg` … `assets/news4.jpg` — the shared images, one copy each
+- `assets/logo.jpg`, `assets/favicon.png`, `assets/favicon.svg` —
+  the PLV seal and favicons (see the photo table above)
+- `assets/photos/` — the six campus photos listed above
 - `tests/run_tests.php` — pure-helper tests (no database needed)
+
+> **Deleted in the v2-plv-v2 patch:** the leftover old-school campus
+> images (header, banner and news thumbnails) are gone from
+> this package. The site banner now uses
+> `assets/photos/campus-hall.jpg` with a deep-blue gradient overlay,
+> and the dashboard thumbnails use the `assets/photos/` placeholders.
+> If an older copy of any deleted image is still sitting in your live
+> folder, delete it — the new code does not reference them. (Joseph's
+> own upload still had copies of them in `assets/`; they were left out
+> of this zip again, along with his `assets/logo-original.jpg` backup —
+> his PC still has it.)
+
+> **New in the v2.1-plv-v5 patch:** one shared footer
+> (`includes/footer.php`, `Admin/includes/footer.php`,
+> `student/includes/footer.php`) — brand + contact + quick links, the
+> same on all 27 content pages — and one image size system in
+> `assets/css/design.css`. The contact info in the
+> footer is invented placeholder data — Registrar's Office, 143 JAK
+> Street, Okay, Calamba, Laguna, Philippines; Tel (02) 8143-0000;
+> Mobile +63 917 143 0000; Email registrar@plv-venezuela.edu.ph;
+> Office hours Monday–Friday, 8:00 AM–4:00 PM (plain text, no
+> tel:/mailto: links). To change it, edit the three footer includes
+> plus the login hero in `index.php` and the COR header in
+> `student/cor.php`. The same contact line is also in the site banner
+> (see the v6 note below).
+
+> **New in the v2.1-plv-v6 patch — image sizes are Joseph's own:**
+> Joseph re-sized the images himself (his `assets/logo.jpg` is cropped
+> tight to the seal, no white margin, so the logos read bigger at the
+> same size) and this pack keeps his sizes exactly: `.img-logo-nav`
+> 46px, `.img-logo-page` 84×84, `.img-logo-print` 112×112,
+> `.img-logo-login` 132px (100px on phones), `.img-logo-footer` 56px,
+> `.img-logo-banner` 64px (48px on small phones), `.img-thumb`
+> 144×96 (3:2), `.img-banner` (cover, welcome-banner height
+> clamp(220px, 24vw, 320px)), `.img-empty` 160×90, `.img-campus`
+> (21:9, max-height 420px). One Programs thumbnail on the admin
+> dashboard changed from `lecture.jpg` to `study-notes.jpg` — also
+> Joseph's edit, kept as-is.
+>
+> **New in v6 — one shared header banner:** every content page now
+> shows the same banner above the sticky nav
+> (`includes/header.php`, `Admin/includes/header.php`,
+> `student/includes/header.php`): campus-hall photo under a deep-blue
+> gradient, the PLV seal in a white chip, "Pamantasan ng Lungsod ng
+> Venezuela / Online Enrollment", and the Tel + email line on desktop.
+> 150px on desktop, 120px on tablets, 92px on phones (84px on small
+> phones, sub-line hidden). It replaces the old empty photo strip and
+> the per-page logo+title blocks — page titles are now plain headings
+> inside the page. The login / forgot / reset pages keep their own
+> hero, and the banner is hidden on COR print. To change the banner
+> photo, edit the `.site-banner` background in
+> `assets/css/design.css`; to change its text, edit the three header
+> includes.
+>
+> **Fixed in v6 — enroll table:** the subject table on
+> `student/enroll.php` was crushed because it sat inside the narrow
+> 860px form — the Description column wrapped one word per line and
+> the Select column was cut off. The form now spans the full width,
+> the table has a 1080px minimum width with horizontal scrolling, the
+> Description column is at least 220px, and the table headers no
+> longer stick to the top of the screen (they used to slide under the
+> sticky nav). The other wide tables were checked too — none of them
+> sits inside a narrow form, so only the enroll table needed the fix.
 
 **Changed files in this pack:**
 
@@ -88,15 +208,18 @@ files behind):
   2026-0013…0020 stay in the database if you imported the v3 seed —
   they are harmless demo accounts; delete them in phpMyAdmin if you
   do not want them.)
-- The duplicated images this package moved into `assets/`:
-  `Admin/banner.png`, `Admin/banner-repeat.png`, `Admin/header.jpg`,
-  `Admin/brochure.jpg`, `Admin/news1.jpg` … `Admin/news4.jpg`,
-  `Admin/dommc.jpg`, and the same files under `student/`, plus the
-  root `logo.jpg` and `dommc.jpg`. (The zip no longer contains them,
-  so they only need deleting if an older copy is still sitting in
-  those folders.)
+- The duplicated old-school campus images this package moved into
+  `assets/` (header, banner and news thumbnails) in
+  `Admin/` and `student/`, plus the root `logo.jpg`. (The zip no
+  longer contains them, so they only need deleting if an older copy is
+  still sitting in those folders.)
 
 ## 2. Import the database — schema.sql OR migrate.sql, never both
+
+**This release has no new tables and no schema changes.** If you
+already applied clean v2.1, you only need the file copy in step 1 —
+do **not** re-import any SQL. Only import below if you are installing
+fresh or coming from an older database that has never had v2.1 applied.
 
 **Fresh install** (empty database): import `database/schema.sql`. It
 creates `online_enroll` and all 17 tables, and seeds the courses,
@@ -238,15 +361,62 @@ Log in as admin `admins` / `admins` first, then as student `dennis` /
     school year **2026-2027** (check Admin → Enrollment Report). Set
     the term back when done.
 20. **Look & responsive:** on desktop **and** on your phone (or a narrow
-    browser window) — login card centred with logo and navy backdrop;
-    sticky top nav with the current page highlighted; dashboards with
-    stat cards and announcements; report status badges (Pending amber,
-    Approved green, Rejected red) with sticky table header and row
-    hover; a page with no rows shows the empty state. At 360px wide
+    browser window) — login is a split layout (campus photo with the PLV
+    seal, school name and vision line on the left, the form on white on
+    the right; stacked on mobile); sticky top nav in a blue gradient with
+    the PLV logo chip + "PLV — Online Enrollment" wordmark and the current
+    page highlighted; dashboards with a photo welcome banner, stat cards
+    and announcements; report status badges (Pending amber,
+    Approved green, Rejected red) with row hover (table headers scroll
+    with the table — they never hide behind the nav bar); a page with no rows shows the empty state. **Header/menu:**
+    on desktop the links sit in one horizontal row with Log Out as an
+    outlined button; at tablet width (e.g. 800px) the links become one
+    horizontal scrollable row; at phone width (e.g. 386px) the header
+    banner slims to a short bar and the nav becomes a compact bar with
+    a "Menu" hamburger — tap it, check the slide-down panel lists every link with
+    the current page highlighted in gold, tap a link (the panel
+    closes), open it again and press Escape (it closes and focus
+    returns to the button). At 360px wide
     there must be no sideways scrolling of the page itself; tables
     scroll inside their own card. Motion: pages fade and rise slightly
     on load, stat cards stagger in, buttons lift a touch on hover.
-    Nothing should bounce, spin, or flash.
+    Nothing should bounce, spin, or flash. Print the COR: no photos, no
+    gradient backgrounds — just the logo, the school name,
+    "143 JAK Street, Okay, Calamba, Laguna, Philippines", and the
+    "Tel (02) 8143-0000 | registrar@plv-venezuela.edu.ph" line under
+    the address.
+21. **Footer + image sizes:** open any five pages (login, admin
+    dashboard, student dashboard, report, a form page) — the footer
+    must look identical on all of them: PLV seal + school name and
+    Vision line, the Registrar's Office contact block (address, Tel
+    (02) 8143-0000, Mobile +63 917 143 0000, Email
+    registrar@plv-venezuela.edu.ph, office hours), Quick Links
+    matching that page's header menu, and the copyright + address
+    bottom bar. On your phone the three footer columns stack. On
+    both dashboards, the Latest Events and Programs thumbnails must
+    all be the same size (144×96), and the banner seal the same size
+    (64px) on every page.
+22. **Header banner + enroll table:** every content page must show
+    the same banner at the top — campus photo, PLV seal, "Pamantasan
+    ng Lungsod ng Venezuela / Online Enrollment", Tel + email on the
+    right on desktop — above the sticky nav. On your phone it slims
+    to a short bar with just the seal and school name. On
+    `student/enroll.php`, the whole subject table must be visible:
+    Description wraps normally (no one-word-per-line rows), the
+    Select column and its checkboxes are fully visible, and if the
+    window is narrow the table scrolls sideways inside its card.
+    Scroll down the table — the column headers must scroll away with
+    it, never hide behind the blue nav bar.
+23. **Final polish (v7):** on the login page, the **Show** button must
+    sit inside the right end of the password field (not below it) on
+    desktop and on your phone — tap it and the password shows, tap
+    again and it hides. The same on the reset-password page. Reject
+    buttons (Admin → Enrollment Report, Payments, Documents) and the
+    Delete-announcement button are now red-outlined, while Approve /
+    Verify stay blue; "Mark pending" is a white secondary button.
+    Every page title now has the same gold underline. On the
+    forgot-password and reset-password pages the fields look the same
+    as on the login page (same height, border, and focus ring).
 
 ## 6. Push to GitHub (you push — nothing in this package pushes for you)
 
@@ -260,7 +430,7 @@ In GitHub Desktop (or `git` on your PC):
    above. Do **not** commit `uploads/` files students uploaded, any
    `.env`, `reset_links.log`, or database dumps.
 4. Commit with a clear message, e.g.
-   `Clean v2.1: back to v2 base, keep term fix + login hardening + reset + notifications + audit; reorganise assets, SQL and docs`.
+   `PLV edition: rebrand to Pamantasan ng Lungsod ng Venezuela, blue palette, split login, dashboard photo banners; no new features or tables`.
 5. Push to `main` and confirm the new files show on GitHub.
 
 ## Kept vs reverted (clean v2.1 vs v3)

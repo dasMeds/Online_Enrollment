@@ -240,14 +240,14 @@ if (isset($_POST['reg']) && $error === '') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enrollment Preview | John Paul College</title>
+<title>Enrollment Preview | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body class="enrollment-preview">
 <main class="shell">
 	<header class="enrollment-header">
-		<img src="../assets/logo.jpg" width="130" height="100" alt="John Paul College">
-		<p>John Paul College<br>MG ANDAYA COMPOUND<br>Odiong, Roxas, Oriental Mindoro, Philippines</p>
+		<img class="img-logo-print" src="../assets/logo.jpg" width="112" height="112" alt="Pamantasan ng Lungsod ng Venezuela">
+		<p>Pamantasan ng Lungsod ng Venezuela<br>143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
 		<h1>Unofficial Enrollment Form</h1>
 		<p><?php echo app_h($semester); ?> &mdash; School Year <?php echo app_h($schoolYear); ?></p>
 		<p><strong>Student:</strong> <?php echo app_h($student['fname'] . ' ' . $student['minitial'] . ' ' . $student['lname']); ?>

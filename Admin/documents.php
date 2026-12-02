@@ -96,19 +96,18 @@ try {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Documents | John Paul College</title>
+<title>Student Documents | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Registrar's Office</p><h1><svg width="28" height="28" aria-hidden="true"><use href="../assets/icons.svg#icon-doc"/></svg> Student Documents</h1><p>Verify or reject the documents students upload.</p></div>
-		</header>
+		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<section class="enrollment-stats" aria-label="Document summary">
@@ -133,7 +132,7 @@ try {
 			<table>
 				<thead><tr><th>Uploaded</th><th>Student</th><th>Student number</th><th>Course</th><th>Document type</th><th>File</th><th>Status</th><th>Note</th><th>Action</th></tr></thead>
 				<tbody>
-				<?php if (!$documents) { ?><tr><td colspan="9" class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br>No documents match these filters.</td></tr><?php } ?>
+				<?php if (!$documents) { ?><tr><td colspan="9" class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br>No documents match these filters.</td></tr><?php } ?>
 				<?php foreach ($documents as $doc) {
 					$studentName = trim(($doc['fname'] ?: '') . ' ' . ($doc['minitial'] ?: '') . ' ' . ($doc['lname'] ?: ''));
 				?>
@@ -158,7 +157,7 @@ try {
 								<input type="hidden" name="document_id" value="<?php echo (int)$doc['ID']; ?>">
 								<input type="hidden" name="new_status" value="rejected">
 								<input type="text" name="note" maxlength="500" placeholder="Reason for rejection (required)" aria-label="Reason for rejection" required>
-								<button type="submit" name="set_document_status" value="1">Reject</button>
+								<button type="submit" class="button button-danger" name="set_document_status" value="1">Reject</button>
 							</form>
 						</td>
 					</tr>
@@ -168,5 +167,6 @@ try {
 		</div>
 	</div>
 </main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

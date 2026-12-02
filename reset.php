@@ -62,13 +62,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>John Paul College — Online Enrollment | Reset Password</title>
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>PLV — Online Enrollment | Reset Password</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link href="styles/style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
 <div class="loginForm" align="center">
-?>
 <h1>Reset password</h1>
 <?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 <?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><p><a class="button" href="index.php">Go to login</a></p><?php } ?>
@@ -94,5 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
 <script>
 (function () { var btn = document.querySelector('.toggle-password'); var input = document.getElementById('password'); if (!btn || !input) { return; } btn.addEventListener('click', function () { var show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show'; btn.setAttribute('aria-pressed', show ? 'true' : 'false'); }); })();
 </script>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

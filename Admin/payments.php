@@ -147,19 +147,18 @@ try {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payments | John Paul College</title>
+<title>Payments | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Administrator navigation"><?php include __DIR__ . '/includes/menu1.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Registrar's Office</p><h1><svg width="28" height="28" aria-hidden="true"><use href="../assets/icons.svg#icon-money"/></svg> Payments</h1><p>Verify student payments and record cash payments received at the cashier.</p></div>
-		</header>
+		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<section class="enrollment-stats" aria-label="Payment summary">
@@ -200,7 +199,7 @@ try {
 			<table>
 				<thead><tr><th>Submitted</th><th>Student</th><th>Term</th><th>Amount</th><th>Method</th><th>Reference</th><th>Paid on</th><th>Status</th><th>Note</th><th>Receipt</th><th>Action</th></tr></thead>
 				<tbody>
-				<?php if (!$payments) { ?><tr><td colspan="11" class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br>No payments match these filters.</td></tr><?php } ?>
+				<?php if (!$payments) { ?><tr><td colspan="11" class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br>No payments match these filters.</td></tr><?php } ?>
 				<?php foreach ($payments as $payment) {
 					$studentName = trim(($payment['fname'] ?: '') . ' ' . ($payment['minitial'] ?: '') . ' ' . ($payment['lname'] ?: ''));
 				?>
@@ -227,7 +226,7 @@ try {
 								<input type="hidden" name="payment_id" value="<?php echo (int)$payment['ID']; ?>">
 								<input type="hidden" name="new_status" value="rejected">
 								<input type="text" name="note" maxlength="500" placeholder="Reason for rejection (required)" aria-label="Reason for rejection" required>
-								<button type="submit" name="set_payment_status" value="1">Reject</button>
+								<button type="submit" class="button button-danger" name="set_payment_status" value="1">Reject</button>
 							</form>
 						</td>
 					</tr>
@@ -237,5 +236,6 @@ try {
 		</div>
 	</div>
 </main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

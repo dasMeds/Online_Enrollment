@@ -1,8 +1,18 @@
 # Online Enrollment System
 
 A procedural PHP/MySQL application for student enrollment and administrator
-management — John Paul College. Clean v2.1: the v2 look and the v1 features,
+management — Pamantasan ng Lungsod ng Venezuela (PLV). PLV edition: the
+clean v2.1 build rebranded for PLV, with a modernised blue UI and campus
+photos. No new features, no new tables — the v2 look and the v1 features,
 plus only the important updates from v3, with the files reorganised cleanly.
+
+PLV is a fictional school created for the class activity. The logo and
+the campus photos are placeholders supplied by Joseph.
+
+**School address:** 143 JAK Street, Okay, Calamba, Laguna, Philippines.
+(JAK is the name of Joseph's group; "Okay, Calamba" is a pun on
+"are you okay" — the address is made up on purpose, since the school
+is fictional.)
 
 ## Features
 
@@ -56,22 +66,65 @@ plus only the important updates from v3, with the files reorganised cleanly.
   enrollment report with total/balance columns plus a CSV export
   (`Admin/report_export.php`).
 - **Assets:** `assets/icons.svg` (inline-SVG sprite with explicit
-  colours), `assets/favicon.svg`, and `assets/empty-state.svg`. Uploads
+  colours), `assets/favicon.png` (plus `assets/favicon.svg` as a
+  fallback), and `assets/empty-state.svg`. Uploads
   live under `uploads/payments/` and `uploads/documents/` with random
   server filenames and `.htaccess` rules that deny script execution.
+
+### PLV edition — palette
+
+The palette is taken from the supplied PLV seal, plus one invented accent
+used sparingly. The seal's ring is royal blue, its field is sky blue, and
+the school colours are blue and white.
+
+| Colour | Hex | Where it comes from / where it is used |
+|---|---|---|
+| Primary royal blue | `#0B5CAD` | Seal ring; primary buttons (gradient to mid blue), links, active accents |
+| Deep navy | `#08294F` | Seal outline; nav gradient start, headings, page ink |
+| Mid blue | `#1E7FC4` | Nav gradient end, button gradient end |
+| Sky | `#7FC4E8` | Seal field; banner eyebrow text, stat-card top gradient |
+| Ice | `#EAF4FB` | Light page gradient, soft panel backgrounds, table headers |
+| Ink | `#0A2540` | Body text on white |
+| Warm gold *(invented accent)* | `#E9A331` | Sparingly only: gold rule under page headings, active-nav underline, "enrollment open" highlight |
+| Pending amber | `#B45309` | Pending / unpaid status badges |
+| Success green | `#15803D` | Approved / verified / paid status badges |
+| Danger | `#B91C1C` | Rejected status badges, destructive actions |
+
+### PLV edition — photos (placeholders supplied by Joseph)
+
+| File | Shows |
+|---|---|
+| `assets/photos/study-notes.jpg` | Login side panel — student writing notes beside an open textbook (portrait) |
+| `assets/photos/classroom.jpg` | Student dashboard welcome banner — teacher addressing a class |
+| `assets/photos/lecture.jpg` | Admin dashboard welcome banner — students facing a lecture screen |
+| `assets/photos/computer-lab.jpg` | Student dashboard "Campus life" figure — students at computers |
+| `assets/photos/students.jpg` | Spare campus photo — students at desks |
+| `assets/photos/campus-hall.jpg` | Spare campus photo — class in a large hall |
+
+The logo is `assets/logo.jpg` (the PLV seal, resized to max 1024px wide).
+The favicon is `assets/favicon.png` (the seal centre-cropped, 128×128);
+`assets/favicon.svg` (blue circle, white "PLV") is kept as a fallback.
+The seal is circular on a white background, so on the dark navy nav it
+sits inside a white circular chip — never directly on a dark background.
 
 ### UI v2 — modern professional refresh (no behaviour change)
 
 - One shared design system in `assets/css/design.css`, imported by
-  `Admin/style.css`, `student/style.css`, and `styles/style.css`: navy
-  `#0F2A44`, a single teal-blue accent `#0E7490`, slate neutrals, white
-  cards, 8/12/16px radii, soft shadows. System font stack (`Inter`,
-  `Segoe UI`, system-ui…) so the pages look right offline on XAMPP.
-- Sticky top navigation with the current page highlighted, clear page
-  headers, stat cards, consistent buttons (primary / secondary / ghost /
-  danger), inputs with clear focus rings, tables with sticky headers and
-  row hover, status badges (Pending amber, Approved green, Rejected red),
-  announcements, alerts, and empty states.
+  `Admin/style.css`, `student/style.css`, and `styles/style.css`: PLV
+  royal blue `#0B5CAD` and deep navy `#08294F`, sky `#7FC4E8` and ice
+  `#EAF4FB`, white cards, 8/12/16px radii, soft shadows. System font stack
+  (`Inter`, `Segoe UI`, system-ui…) so the pages look right offline on XAMPP.
+- Sticky top navigation with the PLV logo chip + "PLV — Online Enrollment"
+  wordmark and the current page highlighted, clear page headers, stat cards
+  with a top gradient border, consistent buttons (primary blue gradient /
+  secondary white with blue border / ghost / danger), inputs with clear
+  focus rings, tables with sticky headers and row hover, status badges
+  (Pending amber, Approved green, Rejected red), announcements, alerts,
+  and empty states.
+- Login is a split layout: a full-height campus photo with a deep-blue
+  gradient overlay, the PLV seal, the school name and the vision line on
+  the left; the login form on white on the right. On mobile it stacks
+  (photo banner on top, form below).
 - Subtle CSS-only animation: page fade + slight rise on load, stat cards
   stagger in, cards lift on hover, 150–250ms button/link transitions.
   No bounce, spin, or flashing. Animations are disabled under
@@ -109,8 +162,9 @@ index.php  conn.php  logout.php  forgot.php  reset.php
 Admin/            admin pages (PHP + thin style.css, no images)
 student/          student pages (PHP + thin style.css, no images)
 includes/         shared notification helpers
-assets/           images (one copy each), icons.svg, favicon.svg,
-                  empty-state.svg, css/design.css (shared design system)
+assets/           images (one copy each), logo.jpg, favicon.png,
+                  favicon.svg, icons.svg, empty-state.svg,
+                  photos/ (campus photos), css/design.css (shared design system)
 styles/           login stylesheet (thin, imports design.css)
 database/         schema.sql (fresh install) + migrate.sql (existing installs)
 docs/             SETUP.md (apply guide) + CHANGELOG.md

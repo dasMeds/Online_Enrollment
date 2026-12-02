@@ -45,18 +45,17 @@ while ($enrollment = $result->fetch_assoc()) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enrollment History | John Paul College</title>
+<title>Enrollment History | PLV</title>
 <link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-<div class="header"></div>
+<?php include __DIR__ . '/includes/header.php'; ?>
 <nav class="container" aria-label="Student navigation"><?php include __DIR__ . '/includes/menu.php'; ?></nav>
 <main id="main">
 	<div class="shell wide-shell">
-		<header class="school-page-header">
-			<img src="../assets/logo.jpg" width="82" height="82" alt="John Paul College">
+		<div class="page-intro">
 			<div><p class="eyebrow">Student Records · <?php echo app_h(strtoupper($student['course'])); ?></p><h1>My Enrollment History</h1><p>Hi <?php echo app_h(trim($student['fname'] . ' ' . $student['minitial'] . ' ' . $student['lname'])); ?>. Review your submitted forms and their approval status.</p></div>
-		</header>
+		</div>
 		<section class="enrollment-stats" aria-label="My enrollment summary">
 			<div class="stat-card"><span>Total submissions</span><strong><?php echo count($enrollments); ?></strong></div>
 			<div class="stat-card"><span>Pending review</span><strong><?php echo $counts['pending']; ?></strong></div>
@@ -68,7 +67,7 @@ while ($enrollment = $result->fetch_assoc()) {
 			<table>
 				<thead><tr><th scope="col">Submitted</th><th scope="col">Term</th><th scope="col">Subjects</th><th scope="col">Total units</th><th scope="col">Status</th><th scope="col">Registrar note</th><th scope="col">Amount</th><th scope="col">Balance</th><th scope="col">Actions</th></tr></thead>
 				<tbody>
-				<?php if (!$enrollments) { ?><tr><td colspan="9" class="empty-state"><img src="../assets/empty-state.svg" width="160" height="90" alt=""><br><strong>No enrollment forms yet.</strong><br>Once you submit a form, its details and status will appear here.<br><a class="button" href="enroll.php">Start enrollment</a></td></tr><?php } ?>
+				<?php if (!$enrollments) { ?><tr><td colspan="9" class="empty-state"><img class="img-empty" src="../assets/empty-state.svg" width="160" height="90" alt="No results found"><br><strong>No enrollment forms yet.</strong><br>Once you submit a form, its details and status will appear here.<br><a class="button" href="enroll.php">Start enrollment</a></td></tr><?php } ?>
 				<?php foreach ($enrollments as $enrollment) {
 					$term = $enrollment['semester'] === 'Legacy' || $enrollment['school_year'] === 'Legacy' ? 'Legacy record' : trim($enrollment['semester'] . ' ' . $enrollment['school_year']);
 					$submitted = $enrollment['created_at'] ? date('M j, Y', strtotime($enrollment['created_at'])) : 'Legacy record';
@@ -95,6 +94,6 @@ while ($enrollment = $result->fetch_assoc()) {
 		<?php if ($counts['rejected'] > 0) { ?><p>If a form was rejected, read the registrar note above, correct the problem, and submit a new form for the same term from the Enroll page. Your earlier payments carry over to the corrected form.</p><?php } ?>
 	</div>
 </main>
-<footer id="footer"><div class="shell"><?php include __DIR__ . '/includes/menu2.php'; ?></div></footer>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 </body>
 </html>

@@ -162,9 +162,9 @@ try {
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
 		<section class="enrollment-stats" aria-label="Payment summary">
-			<div class="stat-card"><span>Pending verification</span><strong>&#8369;<?php echo number_format($totals['pending'], 2); ?></strong></div>
-			<div class="stat-card"><span>Verified collections</span><strong>&#8369;<?php echo number_format($totals['verified'], 2); ?></strong></div>
-			<div class="stat-card"><span>Rejected</span><strong>&#8369;<?php echo number_format($totals['rejected'], 2); ?></strong></div>
+			<div class="stat-card"><span>Pending verification</span><strong class="money-value">&#8369;<?php echo number_format($totals['pending'], 2); ?></strong></div>
+			<div class="stat-card"><span>Verified collections</span><strong class="money-value">&#8369;<?php echo number_format($totals['verified'], 2); ?></strong></div>
+			<div class="stat-card"><span>Rejected</span><strong class="money-value">&#8369;<?php echo number_format($totals['rejected'], 2); ?></strong></div>
 		</section>
 		<h2>Record a payment</h2>
 		<form class="cmxform" method="post">

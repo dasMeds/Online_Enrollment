@@ -149,7 +149,7 @@ $exportQuery = http_build_query(array_filter(array('status' => $filterStatus, 'c
 			<div class="stat-card"><span>Pending review</span><strong><?php echo $counts['pending']; ?></strong></div>
 			<div class="stat-card"><span>Approved</span><strong><?php echo $counts['approved']; ?></strong></div>
 			<div class="stat-card"><span>Rejected</span><strong><?php echo $counts['rejected']; ?></strong></div>
-			<div class="stat-card"><span>Total billed (shown)</span><strong>&#8369;<?php echo number_format($totalBilled, 2); ?></strong></div>
+			<div class="stat-card"><span>Total billed (shown)</span><strong class="money-value">&#8369;<?php echo number_format($totalBilled, 2); ?></strong></div>
 		</section>
 		<form class="catalog-filters" method="get">
 			<label for="filter-status">Status

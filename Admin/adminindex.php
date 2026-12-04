@@ -66,13 +66,13 @@ include('includes/menu1.php');
 		</section>
 		<?php if ($enrollmentState['open']) { ?><p class="enrollment-open" role="status">Enrollment is open.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?> Change this in <a href="enrollment_settings.php">Enrollment Settings</a>.</p><?php } ?>
 		<section class="enrollment-stats" aria-label="Enrollment summary">
-			<div class="stat-card"><span>Students</span><strong><?php echo $studentCount; ?></strong></div>
-			<div class="stat-card"><span>Pending enrollments</span><strong><?php echo $pendingCount; ?></strong></div>
-			<div class="stat-card"><span>Approved enrollments</span><strong><?php echo $approvedCount; ?></strong></div>
-			<div class="stat-card"><span>Rejected enrollments</span><strong><?php echo $rejectedCount; ?></strong></div>
-			<div class="stat-card"><span>Payments awaiting verification</span><strong><?php echo $paymentsPending; ?></strong></div>
-			<div class="stat-card"><span>Documents awaiting verification</span><strong><?php echo $documentsPending; ?></strong></div>
-			<div class="stat-card"><span>Verified collections</span><strong>&#8369;<?php echo number_format($verifiedTotal, 2); ?></strong></div>
+			<div class="stat-card"><span>Students</span><strong><?php echo $studentCount; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-users"/></svg></div>
+			<div class="stat-card"><span>Pending enrollments</span><strong><?php echo $pendingCount; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-history"/></svg></div>
+			<div class="stat-card"><span>Approved enrollments</span><strong><?php echo $approvedCount; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-enroll"/></svg></div>
+			<div class="stat-card"><span>Rejected enrollments</span><strong><?php echo $rejectedCount; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-document"/></svg></div>
+			<div class="stat-card"><span>Payments awaiting verification</span><strong><?php echo $paymentsPending; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-money"/></svg></div>
+			<div class="stat-card"><span>Documents awaiting verification</span><strong><?php echo $documentsPending; ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-document"/></svg></div>
+			<div class="stat-card"><span>Verified collections</span><strong class="money-value">&#8369;<?php echo number_format($verifiedTotal, 2); ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-money"/></svg></div>
 		</section>
 		<p><a class="button" href="report.php">Review enrollments</a> <a class="button" href="payments.php">Review payments</a> <a class="button" href="documents.php">Review documents</a> <a class="button" href="enrollment_settings.php">Enrollment settings</a></p>
 		<?php if ($announcements) { ?>

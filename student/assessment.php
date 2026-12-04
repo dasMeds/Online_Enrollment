@@ -167,9 +167,9 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 		</form>
 		<section class="enrollment-stats" aria-label="Assessment summary">
 			<div class="stat-card"><span>Status</span><strong><?php echo app_h(app_status_label($enrollment['status'])); ?></strong></div>
-			<div class="stat-card"><span>Total amount</span><strong>&#8369;<?php echo number_format($enrollment['total_amount'], 2); ?></strong></div>
-			<div class="stat-card"><span>Verified paid</span><strong>&#8369;<?php echo number_format($verifiedPaid, 2); ?></strong></div>
-			<div class="stat-card"><span>Balance</span><strong>&#8369;<?php echo number_format($balance, 2); ?></strong></div>
+			<div class="stat-card"><span>Total amount</span><strong class="money-value">&#8369;<?php echo number_format($enrollment['total_amount'], 2); ?></strong></div>
+			<div class="stat-card"><span>Verified paid</span><strong class="money-value">&#8369;<?php echo number_format($verifiedPaid, 2); ?></strong></div>
+			<div class="stat-card"><span>Balance</span><strong class="money-value">&#8369;<?php echo number_format($balance, 2); ?></strong></div>
 		</section>
 		<h2>Fee breakdown</h2>
 		<div class="table-wrap">

@@ -66,6 +66,10 @@ try {
 	$documents = array();
 	$error = $error === '' ? 'Documents are not available yet. Ask the administrator to import database/migrate.sql.' : $error;
 }
+$documentStatusByType = array();
+foreach ($documents as $documentRow) {
+	if (!isset($documentStatusByType[$documentRow['doc_type']])) { $documentStatusByType[$documentRow['doc_type']] = $documentRow; }
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -86,7 +90,20 @@ try {
 		</div>
 		<?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
 		<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><?php } ?>
-		<form class="cmxform" method="post" enctype="multipart/form-data">
+		<section class="document-checklist" aria-labelledby="document-checklist-heading">
+			<div class="progress-heading"><div><p class="summary-eyebrow">Student records</p><h2 id="document-checklist-heading">Document checklist</h2></div><span class="checklist-count"><?php echo count($documentStatusByType); ?> of <?php echo count($docTypes); ?> types uploaded</span></div>
+			<div class="document-grid">
+				<?php foreach ($docTypes as $docKey => $docLabel) { $docInfo = isset($documentStatusByType[$docKey]) ? $documentStatusByType[$docKey] : null; $docState = $docInfo ? strtolower((string)$docInfo['status']) : 'missing'; ?>
+				<article class="document-card document-<?php echo app_h($docState); ?>">
+					<div class="document-card-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-file"></use></svg><span class="status-badge status-<?php echo app_h($docState === 'missing' ? 'pending' : $docState); ?>"><?php echo app_h($docInfo ? ucfirst($docState) : 'Not uploaded'); ?></span></div>
+					<h3><?php echo app_h($docLabel); ?></h3>
+					<?php if ($docInfo && $docState === 'rejected' && !empty($docInfo['note'])) { ?><p class="document-reason"><strong>Registrar note:</strong> <?php echo app_h($docInfo['note']); ?></p><?php } elseif ($docInfo && $docState === 'verified') { ?><p class="document-note">Your document has been verified.</p><?php } elseif ($docInfo) { ?><p class="document-note">Your upload is waiting for review.</p><?php } else { ?><p class="document-note">Upload a clear JPG, PNG, or PDF copy.</p><?php } ?>
+					<a class="button button-secondary button-sm" href="#upload-form"><?php echo $docInfo && $docState !== 'rejected' ? 'Upload another' : 'Upload document'; ?></a>
+				</article>
+				<?php } ?>
+			</div>
+		</section>
+		<form class="cmxform" id="upload-form" method="post" enctype="multipart/form-data">
 			<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
 			<fieldset>
 				<legend>Upload a document</legend>

@@ -171,7 +171,8 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 			<div class="stat-card"><span>Verified paid</span><strong>&#8369;<?php echo number_format($verifiedPaid, 2); ?></strong></div>
 			<div class="stat-card"><span>Balance</span><strong>&#8369;<?php echo number_format($balance, 2); ?></strong></div>
 		</section>
-		<h2>Fee breakdown</h2>
+		<section class="assessment-bill" aria-labelledby="fee-breakdown-heading">
+		<h2 id="fee-breakdown-heading">Fee breakdown</h2>
 		<div class="table-wrap">
 			<table>
 				<thead><tr><th>Item</th><th class="money">Amount</th></tr></thead>
@@ -186,8 +187,9 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 				</tbody>
 			</table>
 		</div>
+		</section>
 		<h2>Payments</h2>
-		<div class="table-wrap">
+		<div class="table-wrap payment-history">
 			<table>
 				<thead><tr><th>Submitted</th><th>Amount</th><th>Method</th><th>Reference</th><th>Paid on</th><th>Status</th><th>Registrar note</th><th>Receipt</th></tr></thead>
 				<tbody>
@@ -218,7 +220,7 @@ $balance = $enrollment ? max(0.0, $enrollment['total_amount'] - $verifiedPaid) :
 					<label for="method">Method<select id="method" name="method" required><option value="gcash">GCash</option><option value="maya">Maya</option><option value="bank">Bank transfer</option><option value="cash">Cash (paid at the cashier)</option><option value="other">Other</option></select></label>
 					<label for="reference">Reference number<input id="reference" name="reference" maxlength="100" placeholder="e.g. GCash reference no."></label>
 					<label for="paid_at">Date paid<input id="paid_at" name="paid_at" type="date"></label>
-					<label for="receipt">Proof of payment<input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf"></label>
+					<label for="receipt" class="receipt-dropzone">Proof of payment<input id="receipt" name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf"></label>
 				</div>
 			</fieldset>
 			<button type="submit" name="submit_payment" value="1">Submit payment</button>

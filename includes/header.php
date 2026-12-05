@@ -3,10 +3,7 @@
    Provided for future root content pages; the current root pages
    (login.php, forgot.php, reset.php) keep their own login hero instead;
    Root pages use assets/ paths; Admin/student copies use ../assets/. */ ?>
-<header class="site-banner">
-	<div class="site-banner-inner">
-		<span class="site-banner-logo"><img class="img-logo-banner" src="assets/logo.jpg" alt="PLV logo" width="64" height="64"></span>
-		<span class="site-banner-text"><strong>Pamantasan ng Lungsod ng Venezuela</strong><small>Online Enrollment</small></span>
-		<span class="site-banner-contact">Tel (02) 8143-0000 &middot; registrar@plv-venezuela.edu.ph</span>
-	</div>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="public-shell-header">
+	<a class="public-shell-brand" href="index.php"><img class="img-logo-banner" src="assets/logo.jpg" alt="PLV seal" width="64" height="64"><span><strong>Pamantasan ng Lungsod ng Venezuela</strong><small>Online Enrollment</small></span></a>
 </header>

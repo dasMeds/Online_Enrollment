@@ -68,6 +68,8 @@ while ($row = $result->fetch_assoc()) {
 		<form class="cmxform wide-form" method="post" action="showsubs.php">
 			<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
 			<input type="hidden" name="sem" value="<?php echo app_h($semester); ?>">
+			<div class="enroll-layout">
+			<div class="catalog-list-pane">
 			<label class="subject-search" for="subject-search">Find a subject<input type="search" id="subject-search" placeholder="Search subject code or name"></label>
 			<div class="table-wrap">
 				<table class="enroll-table">
@@ -80,11 +82,11 @@ while ($row = $result->fetch_assoc()) {
 							<td><?php echo app_h($subject['subjectcode']); ?></td>
 							<td><?php echo app_h($subject['subjecttitle']); ?></td>
 							<td><?php echo app_h($subject['description']); ?></td>
-							<td><?php echo (int)$subject['numofunits']; ?></td>
+							<td><span class="unit-chip"><?php echo (int)$subject['numofunits']; ?> units</span></td>
 							<td><?php echo app_h($subject['schedule_text'] !== '' ? $subject['schedule_text'] : 'Not scheduled'); ?></td>
 							<td><?php echo app_h($subject['room_text'] !== '' ? $subject['room_text'] : '—'); ?></td>
 							<td><?php echo app_h($subject['instructor'] !== '' ? $subject['instructor'] : '—'); ?></td>
-							<td><?php echo (int)$subject['seats_left']; ?></td>
+							<td><span class="seat-pill<?php echo $subject['seats_left'] <= 2 ? ' seat-low' : ''; ?><?php echo $subject['seats_left'] <= 0 ? ' seat-none' : ''; ?>"><?php echo (int)$subject['seats_left']; ?> left</span></td>
 							<td><input type="checkbox" class="subject-check" name="subject[]" value="<?php echo (int)$subject['ID']; ?>" data-units="<?php echo (int)$subject['numofunits']; ?>" aria-label="Select <?php echo app_h($subject['subjectcode']); ?>" <?php echo ($subject['seats_left'] <= 0 || !$enrollmentState['open']) ? 'disabled' : ''; ?>></td>
 						</tr>
 					<?php } } ?>
@@ -92,8 +94,17 @@ while ($row = $result->fetch_assoc()) {
 				</table>
 			</div>
 			<p id="subject-search-count" aria-live="polite"></p>
-			<p><strong>Selected units: <span id="selected-units">0</span> / <?php echo (int)$fees['max_units']; ?></strong></p>
-			<p><button type="submit" name="preview" value="1" <?php echo !$enrollmentState['open'] ? 'disabled' : ''; ?>>Review selected subjects</button> <button type="reset">Clear selection</button></p>
+			</div>
+			<aside class="enrollment-summary" aria-label="Selected subjects summary">
+				<p class="summary-eyebrow">Your selection</p>
+				<h2>Review subjects</h2>
+				<p class="units-total"><strong><span id="selected-units" aria-live="polite">0</span> <small>of <?php echo (int)$fees['max_units']; ?> units</small></strong></p>
+				<progress id="unit-progress" max="<?php echo (int)$fees['max_units']; ?>" value="0" aria-label="Selected units"></progress>
+				<p class="unit-limit-warning" id="unit-limit-warning" role="status" hidden>You are over the maximum unit limit.</p>
+				<ul class="selected-subjects" id="selected-subjects" aria-live="polite"><li class="selection-empty">No subjects selected yet.</li></ul>
+				<div class="summary-actions"><button type="submit" name="preview" value="1" <?php echo !$enrollmentState['open'] ? 'disabled' : ''; ?>>Review selected subjects</button><button type="reset" class="button-secondary">Clear selection</button></div>
+			</aside>
+			</div>
 		</form>
 	</div>
 </main>
@@ -103,16 +114,38 @@ var subjectSearch = document.getElementById('subject-search');
 var subjectRows = Array.prototype.slice.call(document.querySelectorAll('.subject-row'));
 var subjectSearchCount = document.getElementById('subject-search-count');
 var selectedUnits = document.getElementById('selected-units');
+var unitProgress = document.getElementById('unit-progress');
+var unitLimitWarning = document.getElementById('unit-limit-warning');
+var selectedSubjects = document.getElementById('selected-subjects');
 var maxUnits = <?php echo (int)$fees['max_units']; ?>;
 function updateUnits() {
 	var total = 0;
+	var selected = [];
 	Array.prototype.slice.call(document.querySelectorAll('.subject-check')).forEach(function (box) {
 		if (box.checked) {
 			total += parseInt(box.getAttribute('data-units'), 10) || 0;
+			selected.push({box: box, row: box.closest('tr')});
 		}
 	});
 	selectedUnits.textContent = total;
 	selectedUnits.style.color = total > maxUnits ? '#7a1f1f' : '';
+	if (unitProgress) { unitProgress.value = Math.min(total, maxUnits); }
+	if (unitLimitWarning) { unitLimitWarning.hidden = total <= maxUnits; }
+	if (selectedSubjects) {
+		selectedSubjects.innerHTML = '';
+		if (!selected.length) {
+			var empty = document.createElement('li'); empty.className = 'selection-empty'; empty.textContent = 'No subjects selected yet.'; selectedSubjects.appendChild(empty);
+		}
+		selected.forEach(function (item) {
+			var title = item.row.children[1].textContent.trim();
+			var code = item.row.children[0].textContent.trim();
+			var entry = document.createElement('li');
+			var copy = document.createElement('span'); copy.textContent = code + ' · ' + title;
+			var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-subject'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', 'Remove ' + code);
+			remove.addEventListener('click', function () { item.box.checked = false; updateUnits(); });
+			entry.appendChild(copy); entry.appendChild(remove); selectedSubjects.appendChild(entry);
+		});
+	}
 }
 if (subjectSearch) {
 	subjectSearch.addEventListener('input', function () {
@@ -130,6 +163,7 @@ Array.prototype.slice.call(document.querySelectorAll('.subject-check')).forEach(
 	box.addEventListener('change', updateUnits);
 });
 updateUnits();
+document.querySelector('.wide-form').addEventListener('reset', function () { window.setTimeout(updateUnits, 0); });
 </script>
 </body>
 </html>

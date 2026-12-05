@@ -1,5 +1,17 @@
 # CHANGELOG — Online Enrollment
 
+## v2.2-plv-ui — premium portal redesign — 2026-12-05
+
+**Shared design system:** refreshed PLV tokens, fluid headings, the 4/8/12/16/24/32/48 spacing scale, layered surfaces, focus rings, consistent controls/statuses, numeric alignment, reduced-motion handling, and system dark-mode colors. All styling remains in the shared offline stylesheet.
+
+**Portal shell:** replaced repeated authenticated photo banners and crowded horizontal menus with a contextual account bar, grouped administrator/student navigation, active-page semantics, unread badge, account actions, mobile drawer, and student shortcut tabs. Local currentColor icons were added to the SVG sprite. Existing navigation targets and the CSRF-protected logout action are retained.
+
+**Key screens:** redesigned the public landing hero and enrollment timeline; added student enrollment progress and a live subject-selection summary; added document status cards, billing/history surfaces, actionable admin metrics, attention queue, accessible CSS-only charts, and mobile stacked tables with client-side admin search. Document and dashboard summaries use data already loaded by their pages; no queries or schema were added.
+
+**Behavior preserved:** no SQL statements, schema, form names/actions, POST/GET handling, session logic, CSRF/rate-limit checks, upload validation, fees, or unit calculations were changed. Show/hide and core form submissions remain usable without JavaScript; drawer links have a no-JavaScript fallback.
+
+**Workspace limits:** `login.php` is referenced by the landing page but is absent from this checkout, despite the prior v2.1-plv-v8 note; its authentication flow was not invented or changed. Native browser confirmations remain on destructive actions, and submit-button loading/toast replacement was left out to avoid changing submitter behavior or notice flow. PHP was not on PATH, but the XAMPP CLI was available: all changed PHP files passed `php -l`, and `tests/run_tests.php` passed 19/19.
+
 ## v2.1-plv-v8 — landing homepage + refined UI + dynamic background + database rename — 2026-12-05
 
 **Landing homepage (new `index.php`):** visitors without an account now

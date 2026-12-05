@@ -30,6 +30,7 @@ $rejectedCount = (int)admin_stat($conn, "SELECT COUNT(*) FROM student_subject WH
 $paymentsPending = (int)admin_stat($conn, "SELECT COUNT(*) FROM enrollment_payments WHERE status = 'pending'");
 $documentsPending = (int)admin_stat($conn, "SELECT COUNT(*) FROM student_documents WHERE status = 'pending'");
 $verifiedTotal = admin_stat($conn, "SELECT COALESCE(SUM(amount), 0) FROM enrollment_payments WHERE status = 'verified'");
+$decisionTotal = max(1, $pendingCount + $approvedCount + $rejectedCount);
 $enrollmentState = app_enrollment_open($conn);
 $announcements = app_published_announcements($conn);
 ?>
@@ -46,13 +47,13 @@ $announcements = app_published_announcements($conn);
 
 <?php include __DIR__ . '/includes/header.php'; ?>
 
-<nav class='container'>
+<nav class='container' aria-label="Administrator navigation">
 <?php
 include('includes/menu1.php');
 ?>
 </nav>
 
-<div id="main">
+<main id="main">
 	<div class="shell">
 		<?php if ($flash !== '') { ?><p class="form-success" role="status"><?php echo app_h($flash); ?></p><?php } ?>
 		<h1>Administrator Dashboard</h1>
@@ -66,15 +67,33 @@ include('includes/menu1.php');
 		</section>
 		<?php if ($enrollmentState['open']) { ?><p class="enrollment-open" role="status">Enrollment is open.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?> Change this in <a href="enrollment_settings.php">Enrollment Settings</a>.</p><?php } ?>
 		<section class="enrollment-stats" aria-label="Enrollment summary">
-			<div class="stat-card"><span>Students</span><strong><?php echo $studentCount; ?></strong></div>
-			<div class="stat-card"><span>Pending enrollments</span><strong><?php echo $pendingCount; ?></strong></div>
-			<div class="stat-card"><span>Approved enrollments</span><strong><?php echo $approvedCount; ?></strong></div>
-			<div class="stat-card"><span>Rejected enrollments</span><strong><?php echo $rejectedCount; ?></strong></div>
-			<div class="stat-card"><span>Payments awaiting verification</span><strong><?php echo $paymentsPending; ?></strong></div>
-			<div class="stat-card"><span>Documents awaiting verification</span><strong><?php echo $documentsPending; ?></strong></div>
-			<div class="stat-card"><span>Verified collections</span><strong>&#8369;<?php echo number_format($verifiedTotal, 2); ?></strong></div>
+			<a class="stat-card stat-card-link" href="userreg.php" aria-label="Manage <?php echo (int)$studentCount; ?> students"><span>Students</span><strong><?php echo (int)$studentCount; ?></strong></a>
+			<a class="stat-card stat-card-link" href="report.php" aria-label="Review <?php echo (int)$pendingCount; ?> pending enrollments"><span>Pending enrollments</span><strong><?php echo (int)$pendingCount; ?></strong></a>
+			<a class="stat-card stat-card-link" href="report.php" aria-label="View <?php echo (int)$approvedCount; ?> approved enrollments"><span>Approved enrollments</span><strong><?php echo (int)$approvedCount; ?></strong></a>
+			<a class="stat-card stat-card-link" href="report.php" aria-label="View <?php echo (int)$rejectedCount; ?> rejected enrollments"><span>Rejected enrollments</span><strong><?php echo (int)$rejectedCount; ?></strong></a>
+			<a class="stat-card stat-card-link" href="payments.php" aria-label="Verify <?php echo (int)$paymentsPending; ?> payments"><span>Payments awaiting verification</span><strong><?php echo (int)$paymentsPending; ?></strong></a>
+			<a class="stat-card stat-card-link" href="documents.php" aria-label="Verify <?php echo (int)$documentsPending; ?> documents"><span>Documents awaiting verification</span><strong><?php echo (int)$documentsPending; ?></strong></a>
+			<a class="stat-card stat-card-link" href="payments.php" aria-label="Review verified collections of <?php echo app_h(number_format($verifiedTotal, 2)); ?> pesos"><span>Verified collections</span><strong>&#8369;<?php echo number_format($verifiedTotal, 2); ?></strong></a>
 		</section>
-		<p><a class="button" href="report.php">Review enrollments</a> <a class="button" href="payments.php">Review payments</a> <a class="button" href="documents.php">Review documents</a> <a class="button" href="enrollment_settings.php">Enrollment settings</a></p>
+		<section class="attention-queue" aria-labelledby="attention-heading">
+			<div><p class="summary-eyebrow">Priority queue</p><h2 id="attention-heading">Needs attention</h2></div>
+			<ul>
+				<li><a href="report.php"><span class="attention-indicator"></span><strong>Enrollment reviews</strong><span><?php echo (int)$pendingCount; ?> pending</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+				<li><a href="payments.php"><span class="attention-indicator attention-warning"></span><strong>Payment verification</strong><span><?php echo (int)$paymentsPending; ?> pending</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+				<li><a href="documents.php"><span class="attention-indicator attention-info"></span><strong>Document review</strong><span><?php echo (int)$documentsPending; ?> pending</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+			</ul>
+		</section>
+		<section class="admin-chart-grid" aria-label="Enrollment and verification overview">
+			<article class="chart-panel">
+				<h2>Enrollment decisions</h2>
+				<div class="decision-donut" aria-hidden="true" style="--pending-share: <?php echo round($pendingCount / $decisionTotal * 100, 1); ?>%; --approved-share: <?php echo round($approvedCount / $decisionTotal * 100, 1); ?>%;"><span><?php echo $pendingCount + $approvedCount + $rejectedCount; ?><small>records</small></span></div>
+				<ul class="chart-legend"><li><span class="legend-pending"></span>Pending <strong><?php echo (int)$pendingCount; ?></strong></li><li><span class="legend-approved"></span>Approved <strong><?php echo (int)$approvedCount; ?></strong></li><li><span class="legend-rejected"></span>Rejected <strong><?php echo (int)$rejectedCount; ?></strong></li></ul>
+			</article>
+			<article class="chart-panel"><h2>Verification queue</h2><ul class="queue-bars" aria-label="Pending items: <?php echo (int)$paymentsPending; ?> payments and <?php echo (int)$documentsPending; ?> documents">
+				<li><span>Payments</span><span class="bar-track" aria-hidden="true"><span style="--bar-value: <?php echo round($paymentsPending / max(1, max($paymentsPending, $documentsPending)) * 100, 1); ?>%"></span></span><strong><?php echo (int)$paymentsPending; ?></strong></li>
+				<li><span>Documents</span><span class="bar-track" aria-hidden="true"><span style="--bar-value: <?php echo round($documentsPending / max(1, max($paymentsPending, $documentsPending)) * 100, 1); ?>%"></span></span><strong><?php echo (int)$documentsPending; ?></strong></li>
+			</ul></article>
+		</section>
 		<?php if ($announcements) { ?>
 		<h2>Published announcements</h2>
 		<ul class="announcement-list">
@@ -149,8 +168,7 @@ include('includes/menu1.php');
 		</div><!-- /dashboard-boxes -->
 		<div class="cl">&nbsp;</div>
 	</div>
-	<div><br></div>
-</div>
+</main>
 <!-- /Main -->
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

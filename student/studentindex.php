@@ -49,25 +49,28 @@ $announcements = app_published_announcements($conn);
 
 <?php include __DIR__ . '/includes/header.php'; ?>
 
-<nav class='container'>
+<nav class='container' aria-label="Student navigation">
 <?php
 include('includes/menu.php');
 ?>
 </nav>
 
-<div id="main">
+<main id="main">
 	<div class="shell">
 		<?php if ($flash !== '') { ?><p class="form-success" role="status"><?php echo app_h($flash); ?></p><?php } ?>
 		<h1>Student Dashboard</h1>
-		<section class="welcome-banner" aria-label="Welcome">
-			<img class="img-banner" src="../assets/photos/classroom.jpg" alt="A teacher addressing students in a PLV classroom">
-			<div class="welcome-banner-text">
-				<p class="welcome-eyebrow">Pamantasan ng Lungsod ng Venezuela</p>
-				<h2>Welcome, Student</h2>
-				<p>143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
-			</div>
-		</section>
 		<?php if ($enrollmentState['open']) { ?><p class="enrollment-open" role="status">Enrollment is open. <a href="enroll.php">Enroll now</a>.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?></p><?php } ?>
+		<section class="student-progress" aria-labelledby="student-progress-heading">
+			<div class="progress-heading"><div><p class="summary-eyebrow">Your enrollment</p><h2 id="student-progress-heading">Progress tracker</h2></div><?php if ($latestEnrollment) { ?><span class="status-badge <?php echo app_h(app_status_class($latestEnrollment['status'])); ?>"><?php echo app_h(app_status_label($latestEnrollment['status'])); ?></span><?php } ?></div>
+			<ol class="progress-steps">
+				<li class="<?php echo $latestEnrollment ? 'is-complete' : 'is-current'; ?>"><a href="studentprofile.php"><span class="progress-node">1</span><strong>Profile</strong><small><?php echo $latestEnrollment ? 'Submitted' : 'Review details'; ?></small></a></li>
+				<li><a href="documents.php"><span class="progress-node">2</span><strong>Documents</strong><small>Check status</small></a></li>
+				<li class="<?php echo $latestEnrollment ? 'is-complete' : 'is-current'; ?>"><a href="enroll.php"><span class="progress-node">3</span><strong>Subjects</strong><small><?php echo $latestEnrollment ? 'Submitted' : 'Choose classes'; ?></small></a></li>
+				<li class="<?php echo $latestEnrollment && $latestEnrollment['status'] === 'approved' ? 'is-complete' : ($latestEnrollment && $latestEnrollment['status'] === 'pending' ? 'is-current' : ''); ?>"><a href="enrollmenthistory.php"><span class="progress-node">4</span><strong>Approval</strong><small><?php echo $latestEnrollment ? app_h(app_status_label($latestEnrollment['status'])) : 'After review'; ?></small></a></li>
+				<li class="<?php echo $latestEnrollment && $latestBalance <= 0 ? 'is-complete' : ''; ?>"><a href="assessment.php<?php echo $latestEnrollment ? '?id=' . (int)$latestEnrollment['ID'] : ''; ?>"><span class="progress-node">5</span><strong>Payment</strong><small><?php echo $latestEnrollment && $latestBalance <= 0 ? 'Balance clear' : ($latestEnrollment ? 'Balance due' : 'After approval'); ?></small></a></li>
+				<li class="<?php echo $latestEnrollment && $latestEnrollment['status'] === 'approved' ? 'is-complete' : ''; ?>"><?php if ($latestEnrollment && $latestEnrollment['status'] === 'approved') { ?><a href="cor.php?id=<?php echo (int)$latestEnrollment['ID']; ?>"><?php } ?><span class="progress-node">6</span><strong>Print COR</strong><small><?php echo $latestEnrollment && $latestEnrollment['status'] === 'approved' ? 'Ready' : 'After approval'; ?></small><?php if ($latestEnrollment && $latestEnrollment['status'] === 'approved') { ?></a><?php } ?></li>
+			</ol>
+		</section>
 		<?php if ($latestEnrollment) { ?>
 		<section class="enrollment-stats" aria-label="My latest enrollment">
 			<div class="stat-card"><span>Latest enrollment</span><strong><?php echo app_h(app_status_label($latestEnrollment['status'])); ?></strong></div>
@@ -80,9 +83,24 @@ include('includes/menu.php');
 		<?php if ($latestEnrollment['status'] === 'approved') { ?><a class="button" href="cor.php?id=<?php echo (int)$latestEnrollment['ID']; ?>">Print Certificate of Registration</a><?php } ?>
 		<?php if ($latestEnrollment['status'] === 'rejected') { ?><a class="button" href="enroll.php?semester=<?php echo app_h(urlencode($latestEnrollment['semester'])); ?>">Submit a corrected form</a><?php } ?></p>
 		<?php } else { ?>
+		<section class="enrollment-stats" aria-label="My latest enrollment">
+			<div class="stat-card"><span>Latest enrollment</span><strong>Not started</strong></div>
+			<div class="stat-card"><span>Term</span><strong><?php echo app_h($enrollmentState['term_label'] ?? 'Current term'); ?></strong></div>
+			<div class="stat-card"><span>Total amount</span><strong>&mdash;</strong></div>
+			<div class="stat-card"><span>Balance</span><strong>&mdash;</strong></div>
+		</section>
 		<p>You have not submitted an enrollment form yet.</p>
 		<p><a class="button" href="enroll.php">Start enrollment</a></p>
 		<?php } ?>
+		<section class="next-step-card" aria-labelledby="next-step-heading">
+			<div><p class="summary-eyebrow">Next step</p><h2 id="next-step-heading"><?php if (!$latestEnrollment) { ?>Choose your subjects<?php } elseif ($latestEnrollment['status'] === 'rejected') { ?>Update your enrollment form<?php } elseif ($latestEnrollment['status'] === 'approved' && $latestBalance > 0) { ?>Complete your payment<?php } elseif ($latestEnrollment['status'] === 'approved') { ?>Your registration is ready<?php } else { ?>Check your enrollment status<?php } ?></h2>
+			<p><?php if (!$latestEnrollment) { ?>Start by choosing the subjects available for your course.<?php } elseif ($latestEnrollment['status'] === 'rejected') { ?>Review the registrar note, then submit a corrected form.<?php } elseif ($latestEnrollment['status'] === 'approved' && $latestBalance > 0) { ?>Your balance is &#8369;<?php echo number_format($latestBalance, 2); ?>.<?php } elseif ($latestEnrollment['status'] === 'approved') { ?>Your Certificate of Registration is ready to print.<?php } else { ?>Your form is with the registrar for review.<?php } ?></p></div>
+			<?php if (!$latestEnrollment) { ?><a class="button" href="enroll.php">Choose subjects</a><?php } elseif ($latestEnrollment['status'] === 'rejected') { ?><a class="button" href="enroll.php">Correct enrollment</a><?php } elseif ($latestEnrollment['status'] === 'approved' && $latestBalance > 0) { ?><a class="button" href="assessment.php?id=<?php echo (int)$latestEnrollment['ID']; ?>">Review assessment</a><?php } elseif ($latestEnrollment['status'] === 'approved') { ?><a class="button" href="cor.php?id=<?php echo (int)$latestEnrollment['ID']; ?>">Print COR</a><?php } else { ?><a class="button" href="enrollmenthistory.php">View status</a><?php } ?>
+		</section>
+		<section class="welcome-banner" aria-label="Welcome">
+			<img class="img-banner" src="../assets/photos/classroom.jpg" alt="A teacher addressing students in a PLV classroom">
+			<div class="welcome-banner-text"><p class="welcome-eyebrow">Pamantasan ng Lungsod ng Venezuela</p><h2>Welcome, Student</h2><p>143 JAK Street, Okay, Calamba, Laguna, Philippines</p></div>
+		</section>
 		<?php if ($announcements) { ?>
 		<h2>Announcements</h2>
 		<ul class="announcement-list">
@@ -161,8 +179,7 @@ include('includes/menu.php');
 		</figure>
 		<div class="cl">&nbsp;</div>
 	</div>
-  <div><br></div>
-</div>
+</main>
 <!-- /Main -->
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

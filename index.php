@@ -86,6 +86,7 @@ if ($term && !empty($term['semester']) && !empty($term['school_year'])) {
 		<a class="landing-nav-brand" href="#home"><span class="logo-chip"><img class="img-logo-nav" src="assets/logo.jpg" alt="PLV logo" width="46" height="46"></span><span class="brand-text"><strong>PLV</strong><small>Online Enrollment</small></span></a>
 		<nav class="landing-nav-links" aria-label="Landing page navigation">
 			<a href="#home">Home</a>
+			<a href="#how-it-works">How it works</a>
 			<a href="#programs">Programs</a>
 			<a href="#admissions">Admissions</a>
 			<?php if ($announcements) { ?><a href="#announcements">Announcements</a><?php } ?>
@@ -96,40 +97,35 @@ if ($term && !empty($term['semester']) && !empty($term['school_year'])) {
 </header>
 <main id="home">
 	<section class="landing-hero">
-		<div class="landing-hero-bg" aria-hidden="true"><span class="landing-blob landing-blob-1"></span><span class="landing-blob landing-blob-2"></span><span class="landing-blob landing-blob-3"></span></div>
 		<div class="landing-hero-inner">
-			<img class="landing-hero-logo img-logo-login" src="assets/logo.jpg" alt="Pamantasan ng Lungsod ng Venezuela logo" width="132" height="132">
-			<p class="landing-hero-eyebrow">Official Online Enrollment Portal</p>
-			<h1>Pamantasan ng Lungsod ng Venezuela</h1>
-			<p class="landing-hero-tagline">A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
-			<?php if ($enrollState !== null && $termLabel !== '') { ?>
-				<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open &mdash; ' . app_h($termLabel) : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
-			<?php } elseif ($enrollState !== null) { ?>
-				<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open' : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
-			<?php } else { ?>
-				<p class="landing-status landing-status-neutral"><span class="landing-status-dot" aria-hidden="true"></span>Enrollment information is available after sign-in &mdash; or contact the Registrar&rsquo;s Office.</p>
-			<?php } ?>
-			<div class="landing-hero-actions">
-				<a class="button landing-hero-btn" href="login.php">Log In</a>
-				<a class="button landing-hero-btn-secondary" href="#admissions">View Requirements</a>
+			<div class="landing-hero-copy">
+				<p class="landing-hero-eyebrow">Official Online Enrollment Portal</p>
+				<h1>Pamantasan ng Lungsod ng Venezuela</h1>
+				<p class="landing-hero-tagline">A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
+				<?php if ($enrollState !== null && $termLabel !== '') { ?>
+					<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open &mdash; ' . app_h($termLabel) : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
+				<?php } elseif ($enrollState !== null) { ?>
+					<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open' : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
+				<?php } else { ?>
+					<p class="landing-status landing-status-neutral"><span class="landing-status-dot" aria-hidden="true"></span>Enrollment information is available after sign-in &mdash; or contact the Registrar&rsquo;s Office.</p>
+				<?php } ?>
+				<div class="landing-hero-actions"><!-- TODO(ui): login.php is referenced by the portal but is absent from this workspace; preserve the intended authentication route. --><a class="button landing-hero-btn" href="login.php">Log in</a></div>
 			</div>
+			<div class="landing-seal-card"><img class="landing-hero-logo img-logo-login" src="assets/logo.jpg" alt="Pamantasan ng Lungsod ng Venezuela seal" width="132" height="132"><span>PLV</span><strong>Learning close to home</strong><small>Venezuela City University</small></div>
 		</div>
 	</section>
 
-	<section class="landing-section reveal" id="about">
+	<section class="landing-section reveal" id="how-it-works">
 		<div class="landing-inner">
-			<h2>About PLV</h2>
-			<p class="landing-lead">The Pamantasan ng Lungsod ng Venezuela is a city university built for the learners of Venezuela &mdash; affordable, quality education, close to home.</p>
-			<div class="landing-cards">
-				<article class="landing-card">
-					<h3>Vision</h3>
-					<p>A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
-				</article>
-				<article class="landing-card">
-					<h3>Mission</h3>
-					<p>To provide accessible, quality education that builds skill, character, and a love of learning in every student.</p>
-				</article>
-			</div>
+			<h2>How enrollment works</h2>
+			<p class="landing-lead">Five clear steps from your student account to your certificate of registration.</p>
+			<ol class="landing-timeline">
+				<li><span class="timeline-step">01</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-user"></use></svg><h3>Get your account</h3><p>Visit the Registrar to receive your student sign-in.</p></li>
+				<li><span class="timeline-step">02</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-file"></use></svg><h3>Complete your profile</h3><p>Review your details and submit required documents.</p></li>
+				<li><span class="timeline-step">03</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg><h3>Choose subjects</h3><p>Select available classes and review your schedule.</p></li>
+				<li><span class="timeline-step">04</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-credit-card"></use></svg><h3>Submit payment</h3><p>Pay your assessment and upload the receipt.</p></li>
+				<li><span class="timeline-step">05</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-check"></use></svg><h3>Print your COR</h3><p>Once approved, download your Certificate of Registration.</p></li>
+			</ol>
 		</div>
 	</section>
 
@@ -162,19 +158,8 @@ if ($term && !empty($term['semester']) && !empty($term['school_year'])) {
 						<li>A valid email address</li>
 					</ul>
 				</article>
-				<article class="landing-card">
-					<h3>How to Enroll</h3>
-					<ol class="landing-list landing-steps">
-						<li>Get your student account from the Registrar&rsquo;s Office.</li>
-						<li>Log in with your username and password.</li>
-						<li>Choose your subjects and submit your enrollment form.</li>
-						<li>Pay your assessment and upload your proof of payment.</li>
-						<li>Wait for approval, then download your Certificate of Registration.</li>
-					</ol>
-				</article>
 			</div>
 			<p class="landing-note"><strong>Please note:</strong> student accounts are issued by the Registrar&rsquo;s Office &mdash; there is no online application form. Visit the Registrar&rsquo;s Office at 143 JAK Street, Okay, Calamba, Laguna, Philippines, or call (02) 8143-0000, Monday&ndash;Friday, 8:00 AM&ndash;4:00 PM.</p>
-			<p><a class="button" href="login.php">Log In to Enroll</a></p>
 		</div>
 	</section>
 

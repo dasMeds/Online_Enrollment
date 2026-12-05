@@ -32,3 +32,17 @@
 		<p>Copyright 2026 | Pamantasan ng Lungsod ng Venezuela &mdash; Online Enrollment | 143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
 	</div>
 </footer>
+<script>
+(function () {
+	document.querySelectorAll('.table-wrap table').forEach(function (table) {
+		var headings = table.querySelectorAll('thead th');
+		if (!headings.length) { return; }
+		table.classList.add('responsive-table');
+		table.querySelectorAll('tbody tr').forEach(function (row) {
+			Array.prototype.forEach.call(row.cells, function (cell, index) {
+				if (cell.colSpan === 1 && headings[index]) { cell.setAttribute('data-label', headings[index].textContent.trim()); }
+			});
+		});
+	});
+})();
+</script>

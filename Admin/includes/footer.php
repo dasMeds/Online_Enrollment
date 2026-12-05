@@ -32,3 +32,31 @@
 		<p>Copyright 2026 | Pamantasan ng Lungsod ng Venezuela &mdash; Online Enrollment | 143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
 	</div>
 </footer>
+<script>
+(function () {
+	document.querySelectorAll('.table-wrap table').forEach(function (table) {
+		var headings = table.querySelectorAll('thead th');
+		if (!headings.length) { return; }
+		table.classList.add('responsive-table');
+		table.querySelectorAll('tbody tr').forEach(function (row) {
+			Array.prototype.forEach.call(row.cells, function (cell, index) {
+				if (cell.colSpan === 1 && headings[index]) { cell.setAttribute('data-label', headings[index].textContent.trim()); }
+			});
+		});
+		var wrap = table.closest('.table-wrap');
+		if (wrap) {
+			var label = document.createElement('label'); label.className = 'table-local-search';
+			var input = document.createElement('input'); input.type = 'search'; input.setAttribute('aria-label', 'Search ' + headings[0].textContent.trim() + ' table'); input.placeholder = 'Search visible records';
+			var count = document.createElement('span'); count.setAttribute('aria-live', 'polite');
+			label.appendChild(input); label.appendChild(count); wrap.parentNode.insertBefore(label, wrap);
+			var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+			function updateTableSearch() {
+				var query = input.value.trim().toLowerCase(); var visible = 0;
+				rows.forEach(function (row) { var match = row.textContent.toLowerCase().indexOf(query) !== -1; row.hidden = !match; visible += match ? 1 : 0; });
+				count.textContent = query ? visible + ' matching records' : rows.length + ' records';
+			}
+			input.addEventListener('input', updateTableSearch); updateTableSearch();
+		}
+	});
+})();
+</script>

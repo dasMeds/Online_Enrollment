@@ -7,7 +7,7 @@
 -- your current install already uses. Fresh installs use database/schema.sql
 -- instead — never import both on the same database (schema.sql already
 -- contains everything here).
-USE `online_enroll`;
+USE `plv_venezuela_enroll`;
 
 -- ---------------------------------------------------------------------------
 -- 1. Legacy history migration (was migrate_enrollment_history.sql).

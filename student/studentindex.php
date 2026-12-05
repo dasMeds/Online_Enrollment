@@ -70,10 +70,10 @@ include('includes/menu.php');
 		<?php if ($enrollmentState['open']) { ?><p class="enrollment-open" role="status">Enrollment is open. <a href="enroll.php">Enroll now</a>.</p><?php } else { ?><p class="enrollment-closed" role="alert"><?php echo app_h($enrollmentState['reason']); ?></p><?php } ?>
 		<?php if ($latestEnrollment) { ?>
 		<section class="enrollment-stats" aria-label="My latest enrollment">
-			<div class="stat-card"><span>Latest enrollment</span><strong><?php echo app_h(app_status_label($latestEnrollment['status'])); ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-history"/></svg></div>
-			<div class="stat-card"><span>Term</span><strong><?php echo app_h($latestEnrollment['semester'] . ' ' . $latestEnrollment['school_year']); ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-calendar"/></svg></div>
-			<div class="stat-card"><span>Total amount</span><strong class="money-value">&#8369;<?php echo number_format($latestEnrollment['total_amount'], 2); ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-money"/></svg></div>
-			<div class="stat-card"><span>Balance</span><strong class="money-value">&#8369;<?php echo number_format($latestBalance, 2); ?></strong><svg class="stat-icon" aria-hidden="true"><use href="../assets/icons.svg#nav-money"/></svg></div>
+			<div class="stat-card"><span>Latest enrollment</span><strong><?php echo app_h(app_status_label($latestEnrollment['status'])); ?></strong></div>
+			<div class="stat-card"><span>Term</span><strong><?php echo app_h($latestEnrollment['semester'] . ' ' . $latestEnrollment['school_year']); ?></strong></div>
+			<div class="stat-card"><span>Total amount</span><strong>&#8369;<?php echo number_format($latestEnrollment['total_amount'], 2); ?></strong></div>
+			<div class="stat-card"><span>Balance</span><strong>&#8369;<?php echo number_format($latestBalance, 2); ?></strong></div>
 		</section>
 		<?php if (!empty($latestEnrollment['review_note'])) { ?><p class="form-error" role="alert"><strong>Registrar note:</strong> <?php echo app_h($latestEnrollment['review_note']); ?></p><?php } ?>
 		<p><a class="button" href="enrollmenthistory.php">View enrollment history</a> <a class="button" href="assessment.php?id=<?php echo (int)$latestEnrollment['ID']; ?>">View assessment</a>

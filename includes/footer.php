@@ -25,7 +25,8 @@
 		<div class="site-footer-col">
 			<h3>Quick Links</h3>
 			<ul class="site-footer-links">
-				<li><a href="index.php">Sign in</a></li>
+				<li><a href="index.php">Home</a></li>
+				<li><a href="login.php">Log in</a></li>
 				<li><a href="forgot.php">Forgot password</a></li>
 			</ul>
 		</div>

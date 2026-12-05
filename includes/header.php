@@ -1,7 +1,7 @@
 <?php /* Shared site banner (v2.1-plv-v6): the same header on every content page —
    photo banner with the school name + contact line, above the sticky nav.
    Provided for future root content pages; the current root pages
-   (index.php, forgot.php, reset.php) keep their own login hero instead.
+   (login.php, forgot.php, reset.php) keep their own login hero instead;
    Root pages use assets/ paths; Admin/student copies use ../assets/. */ ?>
 <header class="site-banner">
 	<div class="site-banner-inner">

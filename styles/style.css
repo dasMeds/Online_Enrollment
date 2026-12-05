@@ -71,6 +71,16 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
    seal, the school name and the vision line. Right: the login form on
    white. On mobile it stacks (photo banner on top, form below). */
 body.login-page { display: block; padding: 0; background: #fff; }
+/* ---- Dynamic background (v2.1-plv-v8) ---- */
+/* Slow-drifting gradient blobs behind the login card — CSS only, no
+   libraries. transform/opacity only; the keyframes live in design.css
+   (imported above) and the reduced-motion rule there disables them. */
+body.login-page { position: relative; overflow-x: hidden; }
+body.login-page::before, body.login-page::after { content: ""; position: fixed; z-index: 0; border-radius: 50%; pointer-events: none; }
+body.login-page::before { width: 480px; height: 480px; left: -160px; top: -120px; background: radial-gradient(circle, rgba(127, 196, 232, .5), rgba(127, 196, 232, 0) 70%); animation: landing-drift-1 26s ease-in-out infinite alternate; }
+body.login-page::after { width: 420px; height: 420px; right: -140px; bottom: -160px; background: radial-gradient(circle, rgba(233, 163, 49, .35), rgba(233, 163, 49, 0) 70%); animation: landing-drift-2 32s ease-in-out infinite alternate; }
+body.login-page .login-split { position: relative; z-index: 1; }
+
 .login-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
 .login-hero { position: relative; overflow: hidden; }
 .login-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

@@ -9,13 +9,13 @@ if (isset($_SESSION['last_activity']) && (time() - (int)$_SESSION['last_activity
 		setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 	}
 	session_destroy();
-	header('Location: ../index.php?timeout=1');
+	header('Location: ../login.php?timeout=1');
 	exit;
 }
 $_SESSION['last_activity'] = time();
 header('Pragma: no-cache');
 if (empty($_SESSION['logcheck']) || empty($_SESSION['type']) || $_SESSION['type'] !== 'admin') {
-	header('Location: ../index.php');
+	header('Location: ../login.php');
 	exit;
 }
 ?>

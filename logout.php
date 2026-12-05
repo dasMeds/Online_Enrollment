@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 	}
 	session_destroy();
-	header('Location: index.php');
+	header('Location: login.php');
 	exit;
 }
 
@@ -43,7 +43,7 @@ $csrfToken = htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITU
 	<form method="post">
 		<input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
 		<button type="submit">Log out</button>
-		<a href="index.php">Cancel</a>
+		<a href="login.php">Cancel</a>
 	</form>
 </main>
 </body>

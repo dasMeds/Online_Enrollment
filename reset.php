@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
 <div class="loginForm" align="center">
 <h1>Reset password</h1>
 <?php if ($error !== '') { ?><p class="form-error" role="alert"><?php echo app_h($error); ?></p><?php } ?>
-<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><p><a class="button" href="index.php">Go to login</a></p><?php } ?>
+<?php if ($success !== '') { ?><p class="form-success" role="status"><?php echo app_h($success); ?></p><p><a class="button" href="login.php">Go to login</a></p><?php } ?>
 <?php if ($valid) { ?>
 <p>Choose a new password (12–72 characters). The link expires 1 hour after it was requested.</p>
 <form class="cmxform" method="post">

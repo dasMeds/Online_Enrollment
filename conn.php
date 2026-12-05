@@ -583,7 +583,7 @@ if (!isset($GLOBALS['appExceptionHandlerRegistered'])) {
 
 $dbHost = getenv('ONLINE_ENROLL_DB_HOST') ?: 'localhost';
 $dbPort = (int)(getenv('ONLINE_ENROLL_DB_PORT') ?: 3306);
-$dbName = getenv('ONLINE_ENROLL_DB_NAME') ?: 'online_enroll';
+$dbName = getenv('ONLINE_ENROLL_DB_NAME') ?: 'plv_venezuela_enroll';
 $dbUser = getenv('ONLINE_ENROLL_DB_USER') ?: 'root';
 $dbPass = getenv('ONLINE_ENROLL_DB_PASS');
 if ($dbPass === false) {

@@ -1,5 +1,57 @@
 # CHANGELOG — Online Enrollment
 
+## v2.1-plv-v8 — landing homepage + refined UI + dynamic background + database rename — 2026-12-05
+
+**Landing homepage (new `index.php`):** visitors without an account now
+land on a public homepage instead of the login form — hero with the PLV
+seal, the Vision line, and a live enrollment status (open/closed + term,
+read from the existing `terms`/`app_settings` data; a neutral line when
+the database is not there yet), About with the same Vision/Mission lines
+as the dashboards, Programs Offered live from `courses_tbl` (the same 10
+seeded programs as a static fallback when there is no database),
+Admissions with the requirements (Form 137, PSA birth certificate,
+2&times;2 photo, valid email) and the five enrollment steps, the latest 3
+published announcements (the section hides when there are none), and the
+contact band + the shared footer. The page works with no database at
+all — every live read is wrapped and falls back, never a PHP error.
+**Honest limit kept:** there is no online application form in this
+system (applicant self-registration was removed in clean v2.1), so the
+page says plainly that student accounts are issued by the Registrar's
+Office and its button is "Log In", not "Apply".
+
+**Login moved:** the login form (same form, same rate limiting, same
+Show/Hide toggle) now lives at `login.php`. Every redirect and link
+that pointed at the login page was updated (`Admin/logcheck.php`,
+`student/logcheck.php`, `logout.php`, `forgot.php`, `reset.php`, the
+root footer quick links). Logged-in users hitting `index.php` are sent
+to their dashboard.
+
+**Refined UI (same PLV blue/gold look):** one spacing scale and one
+heading style on the landing sections, card hover lifts matching the
+dashboard boxes, program cards with gold code badges, focus states
+verified on the new landing nav and buttons. No PHP logic, queries,
+fees, contact info, or image sizes changed.
+
+**Dynamic background + enhanced animations (CSS only, offline):**
+slow-drifting gradient blobs (sky/blue/gold, 26–32s) on the landing
+hero and behind the login card; staggered fade-and-rise hero entrance;
+reveal-on-scroll for landing sections (IntersectionObserver, with a
+no-JS fallback that leaves content visible); a gently pulsing dot on
+the "Enrollment is open" status; smooth scrolling to anchors. All of
+it is disabled under `prefers-reduced-motion`. No animation delays any
+app content — landing and hero only, plus hover states.
+
+**Database renamed `online_enroll` → `plv_venezuela_enroll`:**
+`conn.php` default, `database/schema.sql` (CREATE DATABASE + USE),
+`database/migrate.sql` (USE), `README.md`, and these docs. The
+`ONLINE_ENROLL_DB_NAME` environment override still works (only the
+default changed). Reason: several groups share one XAMPP/phpMyAdmin
+and the generic name collides — the reference group's system uses
+`online_enroll_v2`. Fresh installs get the new name automatically;
+existing installs rename the database in phpMyAdmin (see
+`docs/SETUP.md`, section 2) — no re-import needed. Table names are
+unchanged; no new tables.
+
 ## v2.1-plv-v7 — patch: final UI/UX polish + login Show-button fix — 2026-12-02
 
 **Show button fixed (the bug):** on `index.php` the Show password toggle

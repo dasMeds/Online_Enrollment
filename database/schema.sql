@@ -4,9 +4,9 @@
 -- plaintext password, its owner must use "Forgot password" to reset it.
 -- Idempotent: CREATE TABLE IF NOT EXISTS / INSERT IGNORE throughout, so
 -- re-importing is safe (it will not duplicate or wipe existing rows).
-CREATE DATABASE IF NOT EXISTS `online_enroll`
+CREATE DATABASE IF NOT EXISTS `plv_venezuela_enroll`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `online_enroll`;
+USE `plv_venezuela_enroll`;
 
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS `courses_tbl` (

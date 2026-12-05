@@ -1,142 +1,224 @@
 <?php
+/* Public landing page (v2.1-plv-v8): the front door for visitors without
+   an account. Logged-in users are sent straight to their dashboard; the
+   login form lives at login.php now.
+   The page works with NO database present (fresh XAMPP before import):
+   the connection is attempted here in a try/catch and every live read
+   falls back to static content, so a missing database never produces a
+   PHP error. */
+if (!defined('APP_NO_DB')) {
+	define('APP_NO_DB', true);
+}
 require_once __DIR__ . '/conn.php';
-$loginError = '';
-$timeout = isset($_GET['timeout']) ? true : false;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	app_verify_csrf();
-	$username = trim(app_input('username'));
-	$password = app_input('password');
-	$ip = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '';
+/* Logged-in users go straight to their dashboard. */
+if (!empty($_SESSION['logcheck']) && !empty($_SESSION['type'])) {
+	header('Location: ' . ($_SESSION['type'] === 'admin' ? 'Admin/adminindex.php' : 'student/studentindex.php'));
+	exit;
+}
 
-	/* Login rate limiting: 5 failed attempts for this username + IP in
-	   15 minutes blocks further attempts with a clear message. A
-	   successful login clears the attempts for that username. */
-	$blocked = false;
+/* Try a live database connection for the live sections (enrollment
+   status, programs, announcements). $dbHost/$dbName/etc. come from
+   conn.php; the database was renamed to plv_venezuela_enroll in v8.
+   If a connection is already open (an embedding page set one up), it
+   is reused instead of opening a second one. */
+$landingConn = null;
+if (!empty($GLOBALS['app_conn']) && $GLOBALS['app_conn'] instanceof mysqli) {
+	$landingConn = $GLOBALS['app_conn'];
+} else {
 	try {
-		$countStatement = $conn->prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE username = ? AND ip_address = ? AND attempted_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
-		$countStatement->bind_param('ss', $username, $ip);
-		$countStatement->execute();
-		$blocked = (int)$countStatement->get_result()->fetch_assoc()['n'] >= 5;
-	} catch (mysqli_sql_exception $exception) {
-		$blocked = false;
+		$live = new mysqli($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
+		$live->set_charset('utf8mb4');
+		$landingConn = $live;
+		$GLOBALS['app_conn'] = $live;
+	} catch (Throwable $exception) {
+		$landingConn = null;
 	}
-	if ($blocked) {
-		$loginError = 'Too many failed login attempts. Please wait 15 minutes and try again.';
-	} else {
-		try {
-			$statement = $conn->prepare('SELECT ID, username, password, user_type, must_change_password FROM usertbl WHERE username = ? LIMIT 1');
-			$statement->bind_param('s', $username);
-			$statement->execute();
-			$account = $statement->get_result()->fetch_assoc();
-		} catch (mysqli_sql_exception $exception) {
-			/* Pre-migration: no must_change_password column yet. */
-			$statement = $conn->prepare('SELECT ID, username, password, user_type FROM usertbl WHERE username = ? LIMIT 1');
-			$statement->bind_param('s', $username);
-			$statement->execute();
-			$account = $statement->get_result()->fetch_assoc();
-			if ($account) { $account['must_change_password'] = 0; }
-		}
+}
 
-		/* v3: password_verify only. The old plaintext fallback
-		   (hash_equals($account['password'], $password)) was removed;
-		   all seeded demo passwords are already password_hash() values.
-		   Any legacy plaintext account must be reset by an administrator. */
-		if ($account && password_verify($password, $account['password'])) {
-			if (password_needs_rehash($account['password'], PASSWORD_DEFAULT)) {
-				$upgrade = $conn->prepare('UPDATE usertbl SET password = ? WHERE ID = ?');
-				$hash = password_hash($password, PASSWORD_DEFAULT);
-				$upgrade->bind_param('si', $hash, $account['ID']);
-				$upgrade->execute();
-			}
-			try {
-				$clear = $conn->prepare('DELETE FROM login_attempts WHERE username = ?');
-				$clear->bind_param('s', $username);
-				$clear->execute();
-			} catch (mysqli_sql_exception $exception) {
-			}
-
-			session_regenerate_id(true);
-			$_SESSION['username'] = $account['username'];
-			$_SESSION['type'] = $account['user_type'];
-			$_SESSION['logcheck'] = 1;
-			$_SESSION['userID'] = (int)$account['ID'];
-			$_SESSION['last_activity'] = time();
-			unset($_SESSION['csrf_token']);
-
-			if ((int)$account['must_change_password'] === 1 && $account['user_type'] === 'student') {
-				$_SESSION['must_change'] = 1;
-				header('Location: student/changepass.php?forced=1');
-				exit;
-			}
-			if ($account['user_type'] === 'admin') {
-				header('Location: Admin/adminindex.php');
-				exit;
-			}
-			if ($account['user_type'] === 'student') {
-				header('Location: student/studentindex.php');
-				exit;
-			}
-			session_destroy();
-			$loginError = 'This account does not have an enabled role.';
-		} else {
-			try {
-				$insert = $conn->prepare('INSERT INTO login_attempts (username, ip_address) VALUES (?, ?)');
-				$insert->bind_param('ss', $username, $ip);
-				$insert->execute();
-			} catch (mysqli_sql_exception $exception) {
-			}
-			$loginError = 'The username or password is incorrect.';
-		}
+/* Enrollment status + current term (live only). */
+$term = null;
+$enrollState = null;
+try {
+	if ($landingConn) {
+		$term = app_current_term($landingConn);
+		$enrollState = app_enrollment_open($landingConn);
 	}
+} catch (Throwable $exception) {
+	$term = null;
+	$enrollState = null;
+}
+
+/* Programs: live from courses_tbl when the DB is reachable, otherwise the
+   same 10 seeded programs app_course_options() falls back to. */
+$programs = app_course_options();
+
+/* Announcements: latest 3 published; the section is hidden when there
+   are none (fresh install, or nothing published). */
+$announcements = array();
+try {
+	if ($landingConn) {
+		$announcements = array_slice(app_published_announcements($landingConn), 0, 3);
+	}
+} catch (Throwable $exception) {
+	$announcements = array();
+}
+
+$termLabel = '';
+if ($term && !empty($term['semester']) && !empty($term['school_year'])) {
+	$termLabel = $term['semester'] . ' ' . $term['school_year'];
 }
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="en" class="landing-html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLV — Online Enrollment | Login</title>
+<title>PLV &mdash; Online Enrollment | Pamantasan ng Lungsod ng Venezuela</title>
+<meta name="description" content="Online Enrollment portal of the Pamantasan ng Lungsod ng Venezuela — view programs, admission requirements, and announcements, and sign in to enroll.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link href="styles/style.css" rel="stylesheet" type="text/css">
+<link href="assets/css/design.css" rel="stylesheet" type="text/css">
 </head>
-<body class="login-page">
-	<div class="login-split">
-		<aside class="login-hero">
-			<img class="login-hero-photo" src="assets/photos/study-notes.jpg" alt="A PLV student writing notes beside an open textbook">
-			<div class="login-hero-overlay">
-				<img class="login-hero-logo img-logo-login" src="assets/logo.jpg" alt="Pamantasan ng Lungsod ng Venezuela logo" width="132" height="132">
-				<h1>Pamantasan ng Lungsod ng Venezuela</h1>
-				<p class="login-hero-vision">A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
-				<p class="login-hero-address">143 JAK Street, Okay, Calamba, Laguna, Philippines</p>
-				<p class="login-hero-contact">Tel (02) 8143-0000 &middot; registrar@plv-venezuela.edu.ph</p>
-			</div>
-		</aside>
-		<main class="login-panel">
-			<div class="loginForm">
-				<h1>Online Enrollment</h1>
-				<p class="login-intro">Sign in to access your student or administrator portal.</p>
-				<?php if ($timeout) { ?><p class="form-error" role="alert">You were signed out after 30 minutes of inactivity. Please sign in again.</p><?php } ?>
-				<form method="POST" autocomplete="on">
-					<input type="hidden" name="csrf_token" value="<?php echo app_h(app_csrf_token()); ?>">
-					<?php if ($loginError !== '') { ?><p class="form-error" role="alert"><?php echo app_h($loginError); ?></p><?php } ?>
-					<label for="username"><b>Username:</b></label>
-					<input type="text" class="text" required name="username" id="username" maxlength="50" autocomplete="username">
-					<label for="password"><b>Password:</b></label>
-					<span class="password-field">
-						<input type="password" class="text" required name="password" id="password" autocomplete="current-password">
-						<button type="button" class="toggle-password" data-target="password" aria-pressed="false">Show</button>
-					</span>
-					<input type="submit" name="submit" value="Login" class="btn">
-					<p><a class="forgot-link" href="forgot.php">Forgot password?</a></p>
-				</form>
-			</div>
-		</main>
+<body class="landing-page">
+<script>document.documentElement.classList.add('js');</script>
+<header class="landing-nav">
+	<div class="landing-nav-inner">
+		<a class="landing-nav-brand" href="#home"><span class="logo-chip"><img class="img-logo-nav" src="assets/logo.jpg" alt="PLV logo" width="46" height="46"></span><span class="brand-text"><strong>PLV</strong><small>Online Enrollment</small></span></a>
+		<nav class="landing-nav-links" aria-label="Landing page navigation">
+			<a href="#home">Home</a>
+			<a href="#programs">Programs</a>
+			<a href="#admissions">Admissions</a>
+			<?php if ($announcements) { ?><a href="#announcements">Announcements</a><?php } ?>
+			<a href="#contact">Contact</a>
+		</nav>
+		<a class="landing-login" href="login.php">Log In</a>
 	</div>
-	<script>
-	/* Show / hide password (clean v2.1: no shared JS file). */
-	(function () { var btn = document.querySelector('.toggle-password'); var input = document.getElementById('password'); if (!btn || !input) { return; } btn.addEventListener('click', function () { var show = input.type === 'password'; input.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show'; btn.setAttribute('aria-pressed', show ? 'true' : 'false'); }); })();
-	</script>
+</header>
+<main id="home">
+	<section class="landing-hero">
+		<div class="landing-hero-bg" aria-hidden="true"><span class="landing-blob landing-blob-1"></span><span class="landing-blob landing-blob-2"></span><span class="landing-blob landing-blob-3"></span></div>
+		<div class="landing-hero-inner">
+			<img class="landing-hero-logo img-logo-login" src="assets/logo.jpg" alt="Pamantasan ng Lungsod ng Venezuela logo" width="132" height="132">
+			<p class="landing-hero-eyebrow">Official Online Enrollment Portal</p>
+			<h1>Pamantasan ng Lungsod ng Venezuela</h1>
+			<p class="landing-hero-tagline">A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
+			<?php if ($enrollState !== null && $termLabel !== '') { ?>
+				<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open &mdash; ' . app_h($termLabel) : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
+			<?php } elseif ($enrollState !== null) { ?>
+				<p class="landing-status <?php echo $enrollState['open'] ? 'landing-status-open' : 'landing-status-closed'; ?>"><span class="landing-status-dot" aria-hidden="true"></span><?php echo $enrollState['open'] ? 'Enrollment is open' : app_h($enrollState['reason'] !== '' ? $enrollState['reason'] : 'Enrollment is currently closed.'); ?></p>
+			<?php } else { ?>
+				<p class="landing-status landing-status-neutral"><span class="landing-status-dot" aria-hidden="true"></span>Enrollment information is available after sign-in &mdash; or contact the Registrar&rsquo;s Office.</p>
+			<?php } ?>
+			<div class="landing-hero-actions">
+				<a class="button landing-hero-btn" href="login.php">Log In</a>
+				<a class="button landing-hero-btn-secondary" href="#admissions">View Requirements</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="landing-section reveal" id="about">
+		<div class="landing-inner">
+			<h2>About PLV</h2>
+			<p class="landing-lead">The Pamantasan ng Lungsod ng Venezuela is a city university built for the learners of Venezuela &mdash; affordable, quality education, close to home.</p>
+			<div class="landing-cards">
+				<article class="landing-card">
+					<h3>Vision</h3>
+					<p>A center of learning where every learner grows into a competent, confident, and compassionate citizen of Venezuela.</p>
+				</article>
+				<article class="landing-card">
+					<h3>Mission</h3>
+					<p>To provide accessible, quality education that builds skill, character, and a love of learning in every student.</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="landing-section landing-programs reveal" id="programs">
+		<div class="landing-inner">
+			<h2>Programs Offered</h2>
+			<p class="landing-lead">Ten undergraduate programs &mdash; pick yours, then sign in to enroll.</p>
+			<div class="program-grid">
+				<?php $programIndex = 0; foreach ($programs as $code => $title) { $programIndex++; ?>
+				<article class="program-card reveal" style="--reveal-delay: <?php echo (($programIndex - 1) % 4) * 70; ?>ms">
+					<span class="program-code"><?php echo app_h(strtoupper((string)$code)); ?></span>
+					<h3><?php echo app_h($title); ?></h3>
+				</article>
+				<?php } ?>
+			</div>
+		</div>
+	</section>
+
+	<section class="landing-section reveal" id="admissions">
+		<div class="landing-inner">
+			<h2>Admission &amp; Enrollment</h2>
+			<p class="landing-lead">What you need, and how enrollment works.</p>
+			<div class="landing-cards">
+				<article class="landing-card">
+					<h3>Requirements</h3>
+					<ul class="landing-list">
+						<li>Original Form 137 (for new students)</li>
+						<li>PSA birth certificate</li>
+						<li>2&times;2 photo</li>
+						<li>A valid email address</li>
+					</ul>
+				</article>
+				<article class="landing-card">
+					<h3>How to Enroll</h3>
+					<ol class="landing-list landing-steps">
+						<li>Get your student account from the Registrar&rsquo;s Office.</li>
+						<li>Log in with your username and password.</li>
+						<li>Choose your subjects and submit your enrollment form.</li>
+						<li>Pay your assessment and upload your proof of payment.</li>
+						<li>Wait for approval, then download your Certificate of Registration.</li>
+					</ol>
+				</article>
+			</div>
+			<p class="landing-note"><strong>Please note:</strong> student accounts are issued by the Registrar&rsquo;s Office &mdash; there is no online application form. Visit the Registrar&rsquo;s Office at 143 JAK Street, Okay, Calamba, Laguna, Philippines, or call (02) 8143-0000, Monday&ndash;Friday, 8:00 AM&ndash;4:00 PM.</p>
+			<p><a class="button" href="login.php">Log In to Enroll</a></p>
+		</div>
+	</section>
+
+	<?php if ($announcements) { ?>
+	<section class="landing-section reveal" id="announcements">
+		<div class="landing-inner">
+			<h2>Announcements</h2>
+			<ul class="announcement-list">
+				<?php foreach ($announcements as $row) { ?>
+				<li><strong><?php echo app_h($row['title']); ?></strong><small><?php echo app_h(!empty($row['created_at']) ? date('M j, Y', strtotime($row['created_at'])) : ''); ?></small><p><?php echo app_h($row['body']); ?></p></li>
+				<?php } ?>
+			</ul>
+		</div>
+	</section>
+	<?php } ?>
+
+	<section class="landing-section landing-contact reveal" id="contact">
+		<div class="landing-inner">
+			<h2>Contact the Registrar&rsquo;s Office</h2>
+			<div class="landing-contact-grid">
+				<div><h3>Visit</h3><p>143 JAK Street, Okay, Calamba, Laguna, Philippines</p></div>
+				<div><h3>Call</h3><p>Tel (02) 8143-0000<br>Mobile +63 917 143 0000</p></div>
+				<div><h3>Email</h3><p>registrar@plv-venezuela.edu.ph</p></div>
+				<div><h3>Office Hours</h3><p>Monday&ndash;Friday<br>8:00 AM&ndash;4:00 PM</p></div>
+			</div>
+		</div>
+	</section>
+</main>
 <?php include __DIR__ . '/includes/footer.php'; ?>
+<script>
+/* Landing reveal-on-scroll (v8): sections fade and rise as they enter the
+   viewport. No-JS fallback: without the .js class on <html> the sections
+   are fully visible, so content is never hidden. */
+(function () {
+	var els = document.querySelectorAll('.landing-page .reveal');
+	if (!els.length) { return; }
+	if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in-view'); }); return; }
+	var io = new IntersectionObserver(function (entries) {
+		entries.forEach(function (entry) {
+			if (entry.isIntersecting) { entry.target.classList.add('in-view'); io.unobserve(entry.target); }
+		});
+	}, { threshold: 0.1 });
+	els.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>

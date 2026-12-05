@@ -185,7 +185,7 @@ uploads/          payments/ + documents/ (proof files, .htaccess protected)
    `C:\xampp\htdocs\Online_Enrollment`).
 2. Start Apache and MySQL.
 3. **Fresh install:** import `database/schema.sql` into an empty
-   MySQL/MariaDB instance. It creates and selects `online_enroll` if
+   MySQL/MariaDB instance. It creates and selects `plv_venezuela_enroll` if
    needed:
    ```sh
    mysql -u root -p < "database/schema.sql"
@@ -197,7 +197,7 @@ uploads/          payments/ + documents/ (proof files, .htaccess protected)
    variables:
    - `ONLINE_ENROLL_DB_HOST` (default `localhost`)
    - `ONLINE_ENROLL_DB_PORT` (default `3306`)
-   - `ONLINE_ENROLL_DB_NAME` (default `online_enroll`)
+   - `ONLINE_ENROLL_DB_NAME` (default `plv_venezuela_enroll`)
    - `ONLINE_ENROLL_DB_USER` (default `root`)
    - `ONLINE_ENROLL_DB_PASS` (default empty; local development only)
 5. Browse to `http://localhost/Online_Enrollment/`.

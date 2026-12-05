@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	<input id="identifier" name="identifier" maxlength="254" autocomplete="username" required>
 	<button type="submit">Send reset link</button>
 </form>
-<p><a href="index.php">Back to login</a></p>
+<p><a href="login.php">Back to login</a></p>
 </div>
 <?php include __DIR__ . '/includes/footer.php'; ?>
 </body>

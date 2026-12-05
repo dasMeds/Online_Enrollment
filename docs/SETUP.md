@@ -62,13 +62,26 @@ menu still shows as stacked links. Test it by resizing the browser
 hamburger, and pressing Escape. Apply steps are unchanged — file copy
 only, no SQL import.
 
+**Patch v2.1-plv-v8 (2026-12-05):** a public landing homepage —
+`index.php` is now the front door for visitors without an account
+(hero, About, Programs, Admissions, Announcements, Contact) and the
+login form moved to `login.php`; the same PLV blue/gold look, refined,
+with a slow dynamic gradient background on the hero and the login page
+plus reveal-on-scroll animations (all disabled under
+`prefers-reduced-motion`); and the database is renamed to
+`plv_venezuela_enroll` so it no longer collides with other groups on
+the same XAMPP. Fresh installs import `database/schema.sql` as before
+and get the new name automatically. Existing installs: rename the
+database (section 2 below) — no re-import needed. Apply steps are
+file copy only, plus the rename if you already have a database.
+
 **Do not push this zip itself to GitHub.** Push the project files after you
 have copied them in and tested them (step 6 below). Joseph pushes — nothing
 in this package pushes for you.
 
 ## 0. Before you start — back up
 
-1. In phpMyAdmin, select the `online_enroll` database → Export → Go, and
+1. In phpMyAdmin, select the `plv_venezuela_enroll` database → Export → Go, and
    save the `.sql` file somewhere safe.
 2. Copy your current `C:\xampp\htdocs\Online_Enrollment` folder to a
    backup folder, e.g. `Desktop\Online_Enrollment-backup-v2-clean`.
@@ -222,7 +235,7 @@ do **not** re-import any SQL. Only import below if you are installing
 fresh or coming from an older database that has never had v2.1 applied.
 
 **Fresh install** (empty database): import `database/schema.sql`. It
-creates `online_enroll` and all 17 tables, and seeds the courses,
+creates `plv_venezuela_enroll` and all 17 tables, and seeds the courses,
 subjects, sections, schedules, demo accounts, enrollments, settings,
 announcements, and terms.
 
@@ -235,8 +248,31 @@ import `database/migrate.sql` once. It is additive only — no DROP, no
 password changes — and safe to run twice.
 
 ```sh
-mysql -u root -p online_enroll < "database/migrate.sql"
+mysql -u root -p plv_venezuela_enroll < "database/migrate.sql"
 ```
+
+### Renaming an existing install to `plv_venezuela_enroll`
+
+The database was renamed in v8 because several groups share one
+XAMPP/phpMyAdmin and the old generic name `online_enroll` collides
+(the reference group's system uses `online_enroll_v2`). **Fresh
+installs need nothing** — `schema.sql` creates the new name. If you
+already have a database called `online_enroll`, rename it instead of
+re-importing:
+
+1. In phpMyAdmin, open the `online_enroll` database → **Operations**
+   tab → **Rename database to** → type `plv_venezuela_enroll` → Go.
+   (phpMyAdmin renames by creating the new database and moving every
+   table; your data, accounts, and enrollments move with it.)
+2. If your phpMyAdmin has no rename option, export instead:
+   `online_enroll` → Export → Go, then create a database called
+   `plv_venezuela_enroll` and Import the file into it.
+3. No code change is needed — `conn.php` already defaults to
+   `plv_venezuela_enroll` (the `ONLINE_ENROLL_DB_NAME` environment
+   override still works if you use it).
+4. Once the site works on the new name, you may drop the old
+   `online_enroll` database — only after checking the new one opens
+   fine (log in, open the admin dashboard, open an enrollment).
 
 For a local XAMPP root account with no password, omit `-p`. Or import
 in phpMyAdmin. What the migration does:
@@ -417,6 +453,22 @@ Log in as admin `admins` / `admins` first, then as student `dennis` /
     Every page title now has the same gold underline. On the
     forgot-password and reset-password pages the fields look the same
     as on the login page (same height, border, and focus ring).
+24. **Landing page + database rename (v8):** open
+    `localhost/Online_Enrollment/` while logged out — you must see the
+    landing homepage (hero with the PLV seal and school name, an
+    enrollment status line, About, Programs Offered with all 10
+    programs, Admissions with requirements + steps and the note that
+    accounts come from the Registrar's Office, Announcements if any
+    are published, and the contact band + footer), not the login form.
+    Click **Log In** — it must go to `login.php` and the login must
+    still work. In phpMyAdmin the database must be called
+    `plv_venezuela_enroll` (rename the old `online_enroll` per
+    section 2 if it still has the old name). Watch the hero and the
+    login page for ~30 seconds: the background blobs must drift very
+    slowly and calmly; scroll the landing page and each section must
+    fade and rise in once. Turn on reduced motion in the browser and
+    reload — the blobs, the pulsing dot, and the reveal must all stop,
+    with everything visible immediately.
 
 ## 6. Push to GitHub (you push — nothing in this package pushes for you)
 
